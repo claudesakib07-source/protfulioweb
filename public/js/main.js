@@ -103,6 +103,7 @@ function openModal(p) {
     : v.type === "iframe"
       ? `<iframe src="${escapeHtml(v.src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
       : `<video src="${escapeHtml(v.src)}" controls autoplay playsinline></video>`;
+  document.body.classList.remove("menu-open");
   document.getElementById("modalInfo").innerHTML = `<span>${escapeHtml(p.title)}</span><span class="accent">${escapeHtml(p.client)} — ${escapeHtml(p.year)}</span>`;
   modal.classList.add("open");
   lockScroll(true);

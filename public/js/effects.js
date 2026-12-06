@@ -59,7 +59,6 @@ const Effects = (() => {
     [...el.children].forEach((span, i) => {
       const ln = document.createElement("span");
       ln.className = "ln";
-      span.style.transitionDelay = `${i * 80}ms`;
       span.replaceWith(ln); ln.appendChild(span);
     });
   });
@@ -81,8 +80,26 @@ const Effects = (() => {
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { rootMargin: "0px 0px -10% 0px" });
-  function observe(root = document) { root.querySelectorAll(".ln:not(.in), [data-words]:not(.in)").forEach((el) => io.observe(el)); }
+  function observe(root = document) { root.querySelectorAll("[data-words]:not(.in)").forEach((el) => io.observe(el)); }
   observe();
+
+  /* lines are tied to the scroll position: each one rises out of its mask
+     as it travels up the screen, so lower lines lag behind (no timers) */
+  const scrubs = [...document.querySelectorAll(".lines")].map((el) => ({
+    el, lns: [...el.querySelectorAll(".ln")].map((ln) => ({ ln, sp: ln.firstElementChild, v: -1 })),
+  }));
+  function tickLines() {
+    scrubs.forEach((g) => {
+      const r = g.el.getBoundingClientRect();
+      if (r.bottom < -H * 0.5 || r.top > H * 1.2) return;
+      g.lns.forEach((l) => {
+        const top = l.ln.getBoundingClientRect().top;
+        const t = reduce ? 1 : ease(clamp((H * 0.98 - top) / (H * 0.32)));
+        const v = Math.round((1 - t) * 1100) / 10;
+        if (v !== l.v) { l.v = v; l.sp.style.transform = v ? `translate3d(0, ${v}%, 0)` : "none"; }
+      });
+    });
+  }
 
   /* ---------- text measuring (big words fit the screen) ---------- */
   const mctx = document.createElement("canvas").getContext("2d");
@@ -121,9 +138,10 @@ const Effects = (() => {
 
   function layoutStory() {
     if (!st) return;
-    const row = W / H > 1.05;
-    const fw = row ? Math.min(0.236 * W, (0.46 * H) / 1.19) : 0.5 * W;
-    const gap = row ? Math.max(24, 0.035 * W) : 14;
+    const mob = W <= 800;
+    const row = mob || W / H > 1.05;
+    const fw = mob ? 0.34 * W : row ? Math.min(0.236 * W, (0.46 * H) / 1.19) : 0.5 * W;
+    const gap = mob ? 10 : row ? Math.max(24, 0.035 * W) : 14;
     const emL = emWidth(st.wl.textContent), emR = emWidth(st.wr.textContent);
     st.F = row
       ? Math.min(0.3 * H, ((W - fw) / 2 - gap - 14) / Math.max(emL, emR * 0.9))
@@ -192,7 +210,7 @@ const Effects = (() => {
     let x, y, w, h;
     if (b <= 0) {
       const y0 = st.headTop + st.headH * 0.55;
-      w = lerp(W, W - 20, a); h = lerp(H * 1.25, H - 20, a);
+      w = lerp(W, W - 20, a); h = lerp(Math.max(H * 1.7, W * 1.25), H - 20, a); // tall enough that the 4:5 picture is never cropped at the top
       x = (W - w) / 2; y = lerp(y0, 10, a);
     } else {
       w = lerp(W - 20, st.fw, b); h = lerp(H - 20, fh, b);
@@ -204,6 +222,7 @@ const Effects = (() => {
     f.width = w.toFixed(1) + "px"; f.height = h.toFixed(1) + "px";
     f.setProperty("--bo", clamp((a - 0.75) / 0.25).toFixed(2));
     f.setProperty("--sky", clamp(a * 2.2).toFixed(2));
+    f.setProperty("--fade", (H * 0.22 * (1 - clamp(b / 0.4))).toFixed(0) + "px");
     st.play.style.opacity = String(1 - clamp(a * 3));
     st.play.style.visibility = a > 0.33 ? "hidden" : "";
 
@@ -239,6 +258,45 @@ const Effects = (() => {
     st.a.style.visibility = d < 0.5 ? "visible" : "hidden";
     st.b.style.visibility = d >= 0.5 ? "visible" : "hidden";
     drawDissolve(w, h, d);
+  }
+
+  /* =========================================================
+     OUTRO: the hero comes back; the picture fills the screen
+     and the footer settles on top of it
+     ========================================================= */
+  const ou = (() => {
+    const el = document.querySelector(".outro");
+    if (!el) return null;
+    const q = (s) => el.querySelector(s);
+    return { el, head: q(".outro__head"), title: q(".outro__head .story__title"), frame: q(".outro__frame"),
+      play: q(".outro__play"), shade: q(".outro__shade"), foot: q(".outro__foot"), headTop: 0, headH: 0, on: false };
+  })();
+  function layoutOutro() {
+    if (!ou) return;
+    const hr = ou.head.getBoundingClientRect(), tr = ou.title.getBoundingClientRect();
+    ou.headTop = tr.top - hr.top + ou.head.offsetTop;
+    ou.headH = tr.height;
+  }
+  function tickOutro() {
+    if (!ou) return;
+    const r = ou.el.getBoundingClientRect();
+    if (r.top > H + 50 || r.bottom < -50) return;
+    const s = clamp(-r.top, 0, r.height - H);
+    const a = ease(clamp(s / (0.9 * H)));
+    const y0 = ou.headTop + ou.headH * 0.55;
+    const h = lerp(Math.max(H * 1.7, W * 1.25), H, a), y = lerp(y0, 0, a);
+    const f = ou.frame.style;
+    f.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+    f.width = W + "px"; f.height = h.toFixed(1) + "px";
+    f.setProperty("--sky", clamp(a * 2.2).toFixed(2));
+    f.setProperty("--fade", (H * 0.22).toFixed(0) + "px");
+    ou.head.style.transform = `translate3d(0, ${(-s * 1.05).toFixed(1)}px, 0)`;
+    ou.play.style.opacity = String(1 - clamp(a * 3));
+    ou.play.style.visibility = a > 0.33 ? "hidden" : "";
+    ou.shade.style.setProperty("--shade", clamp((s - 0.6 * H) / (0.5 * H)).toFixed(3));
+    const fo = reduce ? (s > H ? 1 : 0) : ease(clamp((s - 0.95 * H) / (0.45 * H)));
+    ou.foot.style.setProperty("--fo", fo.toFixed(3));
+    if ((fo > 0.5) !== ou.on) { ou.on = fo > 0.5; ou.foot.classList.toggle("on", ou.on); }
   }
 
   /* =========================================================
@@ -413,9 +471,9 @@ const Effects = (() => {
   }
 
   /* ---------- loop ---------- */
-  function onResize() { W = innerWidth; H = innerHeight; fitText(); layoutStory(); }
+  function onResize() { W = innerWidth; H = innerHeight; fitText(); layoutStory(); layoutOutro(); }
   addEventListener("resize", onResize);
-  fitText(); layoutStory();
+  fitText(); layoutStory(); layoutOutro();
   document.fonts?.ready.then(onResize);
 
   (function loop(now) {
@@ -424,6 +482,8 @@ const Effects = (() => {
     reveals.forEach(tickReveal);
     edges.forEach(tickEdge);
     tickPara();
+    tickLines();
+    tickOutro();
     requestAnimationFrame(loop);
   })(performance.now());
 

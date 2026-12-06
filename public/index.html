@@ -28,13 +28,25 @@
     <button class="nav__a nav__toggle" id="menuBtn"><span class="t-open">Menu</span><span class="t-close">Close</span></button>
   </nav>
   <div class="menu theme-red" id="menu" data-lenis-prevent>
-    <ol class="menu__list">
-      <li><a href="#foundations"><span class="accent">1.</span> Foundations</a></li>
-      <li><a href="#growth"><span class="accent">2.</span> Growth</a></li>
-      <li><a href="#motion"><span class="accent">3.</span> Motion</a></li>
-      <li><a href="#work"><span class="accent">4.</span> Work</a></li>
-      <li><a href="#contact"><span class="accent">5.</span> Contact</a></li>
+    <p class="menu__label">Chapters</p>
+    <ol class="menu__chapters">
+      <li><a href="#foundations"><span class="menu__n">1.</span><span class="menu__m"><span>Foundations</span></span></a></li>
+      <li><a href="#growth"><span class="menu__n">2.</span><span class="menu__m"><span>Growth</span></span></a></li>
+      <li><a href="#motion"><span class="menu__n">3.</span><span class="menu__m"><span>Motion</span></span></a></li>
     </ol>
+    <ul class="menu__links">
+      <li><a href="#work"><span class="menu__m"><span>Work</span></span></a></li>
+      <li><a href="#about"><span class="menu__m"><span>About</span></span></a></li>
+      <li><button data-play-reel><span class="menu__m"><span>Showreel</span></span></button></li>
+      <li><a href="#contact"><span class="menu__m"><span>Say hello</span></span></a></li>
+    </ul>
+    <!-- Replace # with your real links -->
+    <div class="menu__social">
+      <a href="#" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="#" target="_blank" rel="noopener">Behance</a>
+      <a href="#" target="_blank" rel="noopener">YouTube</a>
+      <a href="#" target="_blank" rel="noopener">Instagram</a>
+    </div>
   </div>
 
   <!-- Round reel button (bottom right) -->
@@ -224,24 +236,42 @@
     </section>
   </main>
 
-  <!-- ============ FOOTER ============ -->
-  <footer class="footer theme-blue" data-edge id="contact">
-    <p class="footer__kicker accent">Have an idea?</p>
-    <h2 class="footer__title lines" data-fit="0.5" data-fit-max="52"><span>SAY</span><span>HELLO</span></h2>
-    <!-- Replace with your real email -->
-    <a class="btnline" href="mailto:your@email.com"><i></i><span>Email me</span><i></i></a>
-    <p class="footer__mail">your@email.com</p>
-    <div class="footer__social">
-      <!-- Replace # with your real links -->
-      <a href="#" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="#" target="_blank" rel="noopener">Behance</a>
-      <a href="#" target="_blank" rel="noopener">YouTube</a>
-      <a href="#" target="_blank" rel="noopener">Instagram</a>
-    </div>
-    <div class="footer__bottom">
-      <span>© <span id="year"></span> Shofiqul Islam Sakib</span>
-      <span>Motion Designer &amp; Video Editor</span>
-      <a href="#top">Back to top ↑</a>
+  <!-- ============ OUTRO: the hero comes back, picture fills the screen, footer on top ============ -->
+  <footer class="outro theme-blue" data-edge id="contact">
+    <div class="outro__pin theme-blue">
+      <div class="story__head outro__head">
+        <div class="story__tw">
+          <p class="story__date accent">Let's work together</p>
+          <h2 class="story__title" data-fit="0.72" data-fit-max="46">SHOWREEL</h2>
+        </div>
+      </div>
+      <div class="outro__frame">
+        <div class="story__layer story__layer--a"><img src="assets/images/ph/hero.webp" data-real="assets/images/hero.jpg" alt="" loading="lazy" /></div>
+        <div class="outro__shade"></div>
+        <button class="btnline story__play outro__play" data-play-reel><i></i><span>Play reel</span><i></i></button>
+      </div>
+      <div class="outro__foot">
+        <a href="#top" class="nav__logo outro__logo" aria-label="Back to top"><span>S</span><span>S</span></a>
+        <div class="outro__cta">
+          <p>Have an idea? Let's make it move: explainers, promos, wedding films and social content.</p>
+          <!-- Replace with your real email -->
+          <a class="btnline" href="mailto:your@email.com"><i></i><span>Say hello</span><i></i></a>
+        </div>
+        <!-- Replace # with your real links -->
+        <div class="outro__social">
+          <a href="#" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="#" target="_blank" rel="noopener">Behance</a>
+          <a href="#" target="_blank" rel="noopener">YouTube</a>
+          <a href="#" target="_blank" rel="noopener">Instagram</a>
+        </div>
+        <div class="outro__bar">
+          <span class="outro__name">Shofiqul Islam Sakib</span>
+          <a href="mailto:your@email.com">your@email.com</a>
+          <span>Motion Designer &amp; Video Editor</span>
+          <span>© <span id="year"></span></span>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </div>
     </div>
   </footer>
 
