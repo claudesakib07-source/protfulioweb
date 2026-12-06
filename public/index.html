@@ -26,7 +26,7 @@
     <span class="nav__status">Open for work</span>
     <button class="nav__toggle" id="menuBtn"><span class="t-open">Menu</span><span class="t-close">Close</span></button>
   </nav>
-  <div class="menu theme-red" id="menu">
+  <div class="menu theme-red" id="menu" data-lenis-prevent>
     <p class="menu__eyebrow accent">Chapters</p>
     <ol class="menu__list">
       <li><a href="#about"><span class="accent">1.</span> About</a></li>
@@ -40,13 +40,13 @@
   <main id="top">
     <!-- ============ HERO ============ -->
     <section class="hero theme-blue">
-      <div class="hero__media">
+      <div class="hero__media" data-speed="-0.3">
         <!-- Your showreel: upload as /assets/videos/showreel.mp4 -->
         <video autoplay muted loop playsinline src="assets/videos/showreel.mp4"></video>
       </div>
       <div class="hero__content">
         <p class="hero__hi">Hi, I'm Shofiqul Islam Sakib</p>
-        <div class="hero__heading-wrap">
+        <div class="hero__heading-wrap" data-speed="-0.15">
           <p class="hero__date accent">Since 2021</p>
           <h1 class="hero__heading split">MOTION</h1>
         </div>
@@ -201,7 +201,7 @@
   </footer>
 
   <!-- Video modal -->
-  <div class="modal" id="modal" aria-hidden="true">
+  <div class="modal" id="modal" aria-hidden="true" data-lenis-prevent>
     <button class="modal__close" id="modalClose" aria-label="Close">Close ✕</button>
     <div class="modal__box">
       <div class="modal__media" id="modalMedia"></div>
@@ -209,6 +209,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
   <script src="js/video.js"></script>
   <script src="js/main.js"></script>
 </body>

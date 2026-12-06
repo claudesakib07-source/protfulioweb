@@ -1,14 +1,43 @@
+/* ---------- Smooth scroll (Lenis, same library the reference uses) ---------- */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lenis = window.Lenis && !reduceMotion
+  ? new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, touchMultiplier: 1.4, smoothWheel: true })
+  : null;
+if (lenis) {
+  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+  lenis.stop(); // locked until "Enter"
+}
+function lockScroll(on) {
+  document.body.classList.toggle("is-locked", on);
+  if (lenis) on ? lenis.stop() : lenis.start();
+}
+// Anchor links glide instead of jumping
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  const target = a.getAttribute("href") === "#top" ? 0 : document.querySelector(a.getAttribute("href"));
+  if (target === null) return;
+  e.preventDefault();
+  document.body.classList.remove("menu-open");
+  if (lenis) { lenis.start(); lenis.scrollTo(target, { duration: 1.8, easing: (t) => 1 - Math.pow(1 - t, 4) }); }
+  else if (target === 0) scrollTo({ top: 0, behavior: "smooth" });
+  else target.scrollIntoView({ behavior: "smooth" });
+});
+
 /* ---------- Intro / Enter ---------- */
 const intro = document.getElementById("intro");
 document.getElementById("enterBtn").addEventListener("click", () => {
   intro.classList.add("out");
-  document.body.classList.remove("is-locked");
+  lockScroll(false);
   setTimeout(() => document.querySelector(".hero").classList.add("in"), 300);
 });
 
 /* ---------- Menu ---------- */
-document.getElementById("menuBtn").addEventListener("click", () => document.body.classList.toggle("menu-open"));
-document.querySelectorAll("#menu a").forEach((a) => a.addEventListener("click", () => document.body.classList.remove("menu-open")));
+document.getElementById("menuBtn").addEventListener("click", () => {
+  const open = document.body.classList.toggle("menu-open");
+  if (lenis) open ? lenis.stop() : lenis.start();
+});
 
 /* ---------- Split headings into letters ---------- */
 document.querySelectorAll(".split").forEach((el) => {
@@ -87,11 +116,12 @@ function openModal(p) {
     : `<video src="${escapeHtml(v.src)}" controls autoplay playsinline></video>`;
   document.getElementById("modalInfo").innerHTML = `<span>${escapeHtml(p.title)}</span><span class="accent">${escapeHtml(p.client)} — ${escapeHtml(p.year)}</span>`;
   modal.classList.add("open");
-  document.body.classList.add("is-locked");
+  lockScroll(true);
 }
 function closeModal() {
+  if (!modal.classList.contains("open")) return;
   modal.classList.remove("open");
-  document.body.classList.remove("is-locked");
+  lockScroll(false);
   setTimeout(() => (media.innerHTML = ""), 500);
 }
 document.getElementById("modalClose").addEventListener("click", closeModal);
@@ -144,7 +174,9 @@ function navColor() {
   navEl.style.visibility = "";
   if (under) navEl.style.setProperty("--nav-c", getComputedStyle(under).getPropertyValue("--hd"));
 }
-window.addEventListener("scroll", () => requestAnimationFrame(() => { onScroll(); navColor(); }), { passive: true });
+const tick = () => { onScroll(); navColor(); };
+if (lenis) lenis.on("scroll", tick);
+else window.addEventListener("scroll", () => requestAnimationFrame(tick), { passive: true });
 navColor();
 onScroll();
 
