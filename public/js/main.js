@@ -1,7 +1,7 @@
 /* ---------- Smooth scroll (Lenis, same library the reference uses) ---------- */
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lenis = window.Lenis && !reduceMotion
-  ? new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, touchMultiplier: 1.4, smoothWheel: true })
+  ? new Lenis({ lerp: 0.06, wheelMultiplier: 0.85, touchMultiplier: 1.4, smoothWheel: true })
   : null;
 if (lenis) {
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };

@@ -56,12 +56,14 @@
       </div>
     </section>
 
+    <div class="transition" data-type="circle" style="--from: var(--blue); --to: var(--cream)"></div>
     <!-- ============ PORTRAIT / ABOUT ============ -->
     <section class="portrait theme-cream" id="about">
       <div class="portrait__name"><p>Shofiqul</p><p>Islam Sakib</p></div>
       <div class="portrait__stage">
         <div class="portrait__letter" data-speed="-0.12">S</div>
         <figure class="portrait__img" data-speed="0.06">
+          <div class="frame__border frame__border--arch sk1"></div>
           <!-- Your photo: /assets/images/me.jpg -->
           <img src="assets/images/me.jpg" onerror="this.remove()" alt="Shofiqul Islam Sakib" />
         </figure>
@@ -72,22 +74,32 @@
         <li><p class="eras__name">Growth</p><p class="accent">Agencies &amp; brands</p></li>
         <li><p class="eras__name">Motion</p><p class="accent">Lilab — Today</p></li>
       </ul>
-      <div class="portrait__bio reveal">
-        <p>I'm Shofiqul Islam Sakib, a motion designer and video editor. I started my career in 2021, and since then I've worked with software companies, education brands, development organizations and international clients.</p>
+      <div class="portrait__bio">
+        <p data-words>I'm Shofiqul Islam Sakib, a motion designer and video editor. I started my career in 2021, and since then I've worked with software companies, education brands, development organizations and international clients.</p>
         <p class="portrait__more accent">The journey ↓</p>
       </div>
     </section>
 
     <!-- ============ TIMELINE (JOURNEY) ============ -->
     <div id="journey">
-      <section class="tl theme-cream">
+      <section class="tl theme-cream" data-year-from="2021" data-year-to="2022">
         <div class="tl__head"><span class="accent">1. Foundations</span><h2 class="tl__year">2021</h2></div>
         <div class="tl__body">
+          <p class="tl__lead" data-words>Video editing for a development organization, then for brands. This is where it all started.</p>
           <div class="tl__card reveal">
             <h3>Grameen Jano Unnayan</h3>
             <p class="tl__role">Video Editor</p>
-            <p>I edited videos for the organization's development programs, events and outreach. This is where it all started.</p>
+            <p>I edited videos for the organization's development programs, events and outreach.</p>
           </div>
+          <figure class="frame frame--right theme-blue" data-parallax="60">
+            <div class="frame__mask">
+              <div class="frame__inner" data-parallax-inner>
+                <div class="frame__ph"><span>Field stories</span><em class="accent">Development films</em></div>
+                <img src="assets/images/journey-1.jpg" alt="" loading="lazy" onerror="this.remove()" />
+              </div>
+            </div>
+            <div class="frame__border sk0"></div>
+          </figure>
           <div class="tl__card reveal">
             <h3>Suuma International</h3>
             <p class="tl__role">Video Editor</p>
@@ -96,18 +108,30 @@
         </div>
       </section>
 
+      <div class="transition" data-type="jagged" style="--from: var(--cream); --to: var(--red)"></div>
       <section class="bigtitle theme-red">
         <h2 class="bigtitle__text split">CLEAN STORY</h2>
       </section>
+      <div class="transition" data-type="jagged" style="--from: var(--red); --to: var(--cream)"></div>
 
-      <section class="tl theme-cream">
-        <div class="tl__head"><span class="accent">2. Growth</span><h2 class="tl__year">Edit</h2></div>
+      <section class="tl theme-cream" data-year-from="2022" data-year-to="2024">
+        <div class="tl__head"><span class="accent">2. Growth</span><h2 class="tl__year">2022</h2></div>
         <div class="tl__body">
+          <p class="tl__lead" data-words>Lessons that are easy to follow, and freelance films for clients at home and abroad.</p>
           <div class="tl__card reveal">
             <h3>Pranbin Education</h3>
             <p class="tl__role">Video Editor</p>
             <p>I edited educational and promotional videos so lessons were engaging and easy to follow.</p>
           </div>
+          <figure class="frame frame--left theme-red" data-parallax="-50">
+            <div class="frame__mask">
+              <div class="frame__inner" data-parallax-inner>
+                <div class="frame__ph"><span>Wedding films</span><em class="accent">Adam Surat — UK</em></div>
+                <img src="assets/images/journey-2.jpg" alt="" loading="lazy" onerror="this.remove()" />
+              </div>
+            </div>
+            <div class="frame__border sk1"></div>
+          </figure>
           <div class="tl__card reveal">
             <h3>Freelance</h3>
             <p class="tl__role">Clients at home &amp; abroad</p>
@@ -116,22 +140,35 @@
         </div>
       </section>
 
+      <div class="transition" data-type="circle" style="--from: var(--cream); --to: var(--blue)"></div>
       <section class="splittext theme-blue">
         <h2><span>SMOOTH</span><span class="accent">&amp;</span><span>POLISHED</span></h2>
-        <p class="splittext__text reveal">I care about clean storytelling, smooth motion and details that make a video feel polished. That can be a product explainer, a social media ad, an educational video or a wedding film.</p>
+        <p class="splittext__text" data-words>I care about clean storytelling, smooth motion and details that make a video feel polished. That can be a product explainer, a social media ad, an educational video or a wedding film.</p>
       </section>
+      <div class="transition" data-type="jagged" style="--from: var(--blue); --to: var(--cream)"></div>
 
-      <section class="tl theme-cream">
-        <div class="tl__head"><span class="accent">3. Motion</span><h2 class="tl__year">Now</h2></div>
+      <section class="tl theme-cream" data-year-from="2024" data-year-to="2026" data-year-label="Now">
+        <div class="tl__head"><span class="accent">3. Motion</span><h2 class="tl__year">2024</h2></div>
         <div class="tl__body">
+          <p class="tl__lead" data-words>Motion graphics that explain software products and grow a brand.</p>
           <div class="tl__card tl__card--wide reveal">
             <h3>Lilab</h3>
             <p class="tl__role">Motion Designer · Software company · Present</p>
             <p>I make motion graphics, product animations and promotional videos that help explain the company's software products and grow the brand.</p>
           </div>
+          <figure class="frame frame--right theme-blue" data-parallax="70">
+            <div class="frame__mask">
+              <div class="frame__inner" data-parallax-inner>
+                <div class="frame__ph"><span>Product motion</span><em class="accent">Lilab</em></div>
+                <img src="assets/images/journey-3.jpg" alt="" loading="lazy" onerror="this.remove()" />
+              </div>
+            </div>
+            <div class="frame__border sk1"></div>
+          </figure>
         </div>
       </section>
     </div>
+    <div class="transition" data-type="jagged" style="--from: var(--cream); --to: var(--blue)"></div>
 
     <!-- ============ STATS ============ -->
     <section class="stats theme-blue">
@@ -140,6 +177,7 @@
       <div class="stat"><p class="stat__num">∞</p><p class="accent">clients served, home &amp; abroad</p></div>
     </section>
 
+    <div class="transition" data-type="circle" style="--from: var(--blue); --to: var(--cream)"></div>
     <!-- ============ WORK ============ -->
     <section class="work theme-cream" id="work">
       <div class="work__top">
@@ -155,6 +193,7 @@
       <div class="work__grid" id="workGrid"><p class="work__empty">Loading work…</p></div>
     </section>
 
+    <div class="transition" data-type="jagged" style="--from: var(--cream); --to: var(--red)"></div>
     <!-- ============ CLIENTS ============ -->
     <section class="clients theme-red" id="clients">
       <p class="accent clients__eyebrow">Clients &amp; collaborations</p>
@@ -173,13 +212,15 @@
       </div>
     </section>
 
+    <div class="transition" data-type="jagged" style="--from: var(--red); --to: var(--cream)"></div>
     <!-- ============ NEXT / CTA ============ -->
     <section class="splittext theme-cream">
       <h2><span>LET'S</span><span>MAKE IT</span><span>MOVE</span></h2>
-      <p class="splittext__text reveal">Product explainer, social ad, educational video or wedding film — my goal is always the same: content that looks great and gets results.</p>
+      <p class="splittext__text" data-words>Product explainer, social ad, educational video or wedding film — my goal is always the same: content that looks great and gets results.</p>
     </section>
   </main>
 
+  <div class="transition" data-type="circle" style="--from: var(--cream); --to: var(--blue)"></div>
   <!-- ============ FOOTER / CONTACT ============ -->
   <footer class="footer theme-blue" id="contact">
     <p class="footer__eyebrow accent">Have an idea?</p>
@@ -211,6 +252,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
   <script src="js/video.js"></script>
+  <script src="js/effects.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
