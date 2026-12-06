@@ -1,0 +1,57 @@
+[
+  {
+    "id": "demo-1",
+    "title": "Product Explainer",
+    "client": "Lilab",
+    "category": "motion",
+    "year": "2025",
+    "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "demo-2",
+    "title": "Brand Launch Animation",
+    "client": "Lilab",
+    "category": "motion",
+    "year": "2025",
+    "video": "https://vimeo.com/76979871",
+    "thumb": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=900&q=70",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "demo-3",
+    "title": "Cinematic Wedding Film",
+    "client": "Adam Surat — UK",
+    "category": "wedding",
+    "year": "2024",
+    "video": "https://www.youtube.com/watch?v=LXb3EKWsInQ",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "demo-4",
+    "title": "Online Course Promo",
+    "client": "Pranbin Education",
+    "category": "edit",
+    "year": "2023",
+    "video": "https://www.youtube.com/watch?v=ScMzIvxBSi4",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "demo-5",
+    "title": "Food Social Ad",
+    "client": "Barakh Bites",
+    "category": "social",
+    "year": "2024",
+    "video": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  },
+  {
+    "id": "demo-6",
+    "title": "Campaign Promo",
+    "client": "Suuma International",
+    "category": "edit",
+    "year": "2022",
+    "video": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+    "createdAt": "2026-12-06T00:00:00.000Z"
+  }
+]

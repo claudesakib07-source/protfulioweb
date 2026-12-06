@@ -1,0 +1,148 @@
+/* ---------- Intro / Enter ---------- */
+const intro = document.getElementById("intro");
+document.getElementById("enterBtn").addEventListener("click", () => {
+  intro.classList.add("out");
+  document.body.classList.remove("is-locked");
+  setTimeout(() => document.querySelector(".hero").classList.add("in"), 300);
+});
+
+/* ---------- Menu ---------- */
+document.getElementById("menuBtn").addEventListener("click", () => document.body.classList.toggle("menu-open"));
+document.querySelectorAll("#menu a").forEach((a) => a.addEventListener("click", () => document.body.classList.remove("menu-open")));
+
+/* ---------- Split headings into letters ---------- */
+document.querySelectorAll(".split").forEach((el) => {
+  const lines = el.innerHTML.split(/<br\s*\/?>/i);
+  let n = 0;
+  el.innerHTML = lines
+    .map((line) => line.trim().split(/\s+/).map((word) => `<span class="split-wrap">${[...word].map((c) =>
+      `<span class="ch" style="transition-delay:${n++ * 0.04}s">${c}</span>`).join("")}</span>`).join(" "))
+    .join("<br/>");
+});
+
+/* ---------- Work (loaded from NestJS API) ---------- */
+const grid = document.getElementById("workGrid");
+let projects = [];
+
+async function loadWork() {
+  try {
+    const res = await fetch("/api/projects");
+    projects = await res.json();
+  } catch {
+    projects = [];
+  }
+  renderWork();
+}
+
+function renderWork() {
+  if (!projects.length) {
+    grid.innerHTML = `<p class="work__empty">New work coming soon.</p>`;
+    return;
+  }
+  grid.innerHTML = "";
+  projects.forEach((p, i) => {
+    const v = parseVideo(p.video);
+    const thumb = p.thumb || v.thumb;
+    const card = document.createElement("article");
+    card.className = "card reveal";
+    card.dataset.cat = p.category;
+    card.innerHTML = `
+      <div class="card__media">
+        ${thumb
+          ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.title)}" loading="lazy" />`
+          : v.type === "video"
+            ? `<video src="${escapeHtml(p.video)}#t=0.5" muted playsinline preload="metadata"></video>`
+            : `<div class="card__ph">${escapeHtml(p.category)}</div>`}
+        <span class="card__play">Play</span>
+      </div>
+      <div class="card__info">
+        <h3 class="card__title">${escapeHtml(p.title)}</h3>
+        <div class="card__meta"><span class="accent">${escapeHtml(p.client)}</span><small>${String(i + 1).padStart(2, "0")} · ${escapeHtml(p.year)}</small></div>
+      </div>`;
+    card.addEventListener("click", () => openModal(p));
+    grid.appendChild(card);
+    io.observe(card);
+  });
+}
+
+document.getElementById("filters").addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("active", b === btn));
+  const f = btn.dataset.filter;
+  grid.querySelectorAll(".card").forEach((c) => c.classList.toggle("hide", f !== "all" && c.dataset.cat !== f));
+});
+
+/* ---------- Modal ---------- */
+const modal = document.getElementById("modal");
+const media = document.getElementById("modalMedia");
+function openModal(p) {
+  const v = parseVideo(p.video);
+  media.innerHTML = v.type === "iframe"
+    ? `<iframe src="${escapeHtml(v.src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
+    : `<video src="${escapeHtml(v.src)}" controls autoplay playsinline></video>`;
+  document.getElementById("modalInfo").innerHTML = `<span>${escapeHtml(p.title)}</span><span class="accent">${escapeHtml(p.client)} — ${escapeHtml(p.year)}</span>`;
+  modal.classList.add("open");
+  document.body.classList.add("is-locked");
+}
+function closeModal() {
+  modal.classList.remove("open");
+  document.body.classList.remove("is-locked");
+  setTimeout(() => (media.innerHTML = ""), 500);
+}
+document.getElementById("modalClose").addEventListener("click", closeModal);
+document.addEventListener("keydown", (e) => e.key === "Escape" && closeModal());
+document.querySelectorAll("[data-play-reel]").forEach((b) =>
+  b.addEventListener("click", () => openModal({ title: "Showreel", client: "Shofiqul Islam Sakib", year: new Date().getFullYear(), video: "assets/videos/showreel.mp4" })));
+
+/* ---------- Reveal on scroll + counters ---------- */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add("in");
+    en.target.querySelectorAll?.("[data-count]").forEach(countUp);
+    io.unobserve(en.target);
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll(".reveal, .split, .stats, section").forEach((el) => io.observe(el));
+
+function countUp(el) {
+  const target = +el.dataset.count, start = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - start) / 1500);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- Parallax: portrait letters + split text slide ---------- */
+const speedEls = [...document.querySelectorAll("[data-speed]")];
+const splitTexts = [...document.querySelectorAll(".splittext h2")];
+function onScroll() {
+  const vh = window.innerHeight;
+  speedEls.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    const d = r.top + r.height / 2 - vh / 2;
+    el.style.transform = `translateY(${d * +el.dataset.speed}px)`;
+  });
+  splitTexts.forEach((h) => {
+    const r = h.getBoundingClientRect();
+    const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh)); // -1..1
+    h.style.setProperty("--p", (p * 12).toFixed(2));
+  });
+}
+/* Nav text takes the heading color of the section underneath it */
+const navEl = document.getElementById("nav");
+function navColor() {
+  navEl.style.visibility = "hidden";
+  const under = document.elementFromPoint(window.innerWidth / 2, 40)?.closest('[class*="theme-"]');
+  navEl.style.visibility = "";
+  if (under) navEl.style.setProperty("--nav-c", getComputedStyle(under).getPropertyValue("--hd"));
+}
+window.addEventListener("scroll", () => requestAnimationFrame(() => { onScroll(); navColor(); }), { passive: true });
+navColor();
+onScroll();
+
+document.getElementById("year").textContent = new Date().getFullYear();
+loadWork();

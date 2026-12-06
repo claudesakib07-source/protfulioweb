@@ -1,18 +1,40 @@
 # Shofiqul Islam Sakib — Portfolio
 
-Static portfolio site (HTML/CSS/JS, no build step). Open `index.html` in a browser.
+**NestJS** backend + static frontend.
+- `public/` — the website (`index.html`) and the admin panel (`admin.html`)
+- `src/` — NestJS API (projects CRUD, file upload, admin password guard)
+- `data/projects.json` — your work list (saved by the admin panel)
+- `uploads/` — videos & thumbnails you upload
+
+## Run locally
+```bash
+npm install
+cp .env.example .env     # then set ADMIN_PASSWORD
+npm run start:dev
+```
+Site: http://localhost:3000 · Admin: http://localhost:3000/admin.html
 
 ## Kaj add korbo kivabe (How to add your work)
-1. Open `js/projects.js`.
-2. Copy one `{ ... }` block and change the `title`, `client`, `category`, `year` and `video`.
-3. `video` can be a **YouTube**, **Vimeo** or **Google Drive** link, or your own file:
-   upload the `.mp4` into `assets/videos/` and write `assets/videos/name.mp4`.
-4. Optional `thumb`: put an image in `assets/images/` and write `assets/images/name.jpg`.
+1. Open `/admin.html` and log in with `ADMIN_PASSWORD`.
+2. Fill in title, client, category, year.
+3. Paste a **YouTube / Vimeo / Google Drive link**, **or** upload a video file (mp4/webm/mov).
+4. Optional thumbnail. Save — it appears on the site instantly.
+   You can also edit, delete and reorder (↑ ↓) projects there.
+
+## API
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/api/projects` | public |
+| POST | `/api/projects` (multipart: fields + `videoFile`, `thumbFile`) | `x-admin-key` |
+| PATCH | `/api/projects/:id` | `x-admin-key` |
+| PUT | `/api/projects/order` `{ ids: [] }` | `x-admin-key` |
+| DELETE | `/api/projects/:id` | `x-admin-key` |
 
 ## Personalise
-- Hero showreel: put your reel at `assets/videos/showreel.mp4`.
-- Your photo: replace the image in the About section of `index.html` (`assets/images/me.jpg`).
-- Contact links: replace `your@email.com` and the `#` links in the Contact section.
+- Showreel: `public/assets/videos/showreel.mp4`
+- Photo: `public/assets/images/me.jpg`
+- Email & social links: Contact/footer section of `public/index.html`
 
-## Publish free
-Push to GitHub, then Settings → Pages → Deploy from branch.
+## Deploy
+Needs a Node host with a persistent disk (uploads and `data/` are files), e.g. Render, Railway, a VPS.
+`npm install && npm run build && npm run start:prod`, set `ADMIN_PASSWORD` and `PORT`.
