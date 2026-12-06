@@ -5,28 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shofiqul Islam Sakib — Motion Designer & Video Editor</title>
   <meta name="description" content="Portfolio of Shofiqul Islam Sakib, motion designer and video editor since 2021." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preload" href="fonts/league-gothic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/fonts.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="is-locked">
 
   <!-- ============ INTRO ============ -->
   <div class="intro theme-blue" id="intro">
-    <div class="intro__mark" aria-hidden="true">S<span>S</span></div>
-    <div class="intro__photo pic pic--intro" data-art="3" data-img="assets/images/me.jpg"></div>
-    <button class="linkbtn" id="enterBtn"><i></i><span>Enter</span><i></i></button>
+    <div class="intro__mark" aria-hidden="true"><span>S</span><span>S</span></div>
+    <img class="intro__cut" src="assets/images/ph/cutout.webp" data-real="assets/images/me-cutout.png" alt="" />
+    <p class="intro__name">Shofiqul Islam Sakib — Motion Designer &amp; Video Editor</p>
+    <button class="btnline intro__enter" id="enterBtn"><i></i><span>Enter</span><i></i></button>
   </div>
 
-  <!-- ============ NAV ============ -->
+  <!-- ============ NAV (5 items like the reference) ============ -->
   <nav class="nav" id="nav">
-    <span class="nav__status">Open for work</span>
-    <a href="#top" class="nav__logo">SAKIB</a>
-    <button class="nav__toggle" id="menuBtn"><span class="t-open">Menu</span><span class="t-close">Close</span></button>
+    <a href="#work" class="nav__a">Work</a>
+    <span class="nav__a nav__status">Open for work</span>
+    <a href="#top" class="nav__logo" aria-label="Back to top"><span>S</span><span>S</span></a>
+    <a href="#contact" class="nav__a nav__hello">Say hello</a>
+    <button class="nav__a nav__toggle" id="menuBtn"><span class="t-open">Menu</span><span class="t-close">Close</span></button>
   </nav>
   <div class="menu theme-red" id="menu" data-lenis-prevent>
-    <p class="menu__eyebrow accent">Chapters</p>
     <ol class="menu__list">
       <li><a href="#foundations"><span class="accent">1.</span> Foundations</a></li>
       <li><a href="#growth"><span class="accent">2.</span> Growth</a></li>
@@ -36,40 +37,46 @@
     </ol>
   </div>
 
+  <!-- Round reel button (bottom right) -->
+  <button class="reelbtn" data-play-reel aria-label="Play showreel"><i></i><i></i><i></i><i></i></button>
+
   <main id="top">
-    <!-- ============ HERO ============ -->
-    <section class="hero theme-blue" id="hero">
-      <div class="hero__head">
-        <p class="hero__date accent">Since 2021</p>
-        <h1 class="hero__title"><span class="mask"><span>MOTION</span></span></h1>
-        <p class="hero__sub">Designer &amp; Video Editor</p>
-      </div>
-      <div class="hero__media">
-        <div class="hero__screen pic pic--plain" data-art="2" data-video="assets/videos/showreel.mp4"></div>
-        <button class="linkbtn linkbtn--hero" data-play-reel><i></i><span>Watch reel</span><i></i></button>
+    <!-- ============ HERO → PORTRAIT (one pinned stage) ============ -->
+    <section class="story" id="story">
+      <div class="story__pin theme-blue">
+        <div class="story__head">
+          <div class="story__tw">
+            <p class="story__date accent">Since 2021</p>
+            <h1 class="story__title" data-fit="0.72" data-fit-max="46"><span class="mask"><span>SHOWREEL</span></span></h1>
+          </div>
+        </div>
+        <div class="story__words" aria-hidden="true">
+          <span class="story__w story__w--l">SHOFIQUL</span>
+          <span class="story__w story__w--r">SAKIB</span>
+        </div>
+        <div class="story__frame">
+          <div class="story__layer story__layer--a">
+            <img src="assets/images/ph/hero.webp" data-real="assets/images/hero.jpg" data-video="assets/videos/showreel.mp4" alt="" />
+          </div>
+          <div class="story__layer story__layer--b">
+            <img src="assets/images/ph/portrait.jpg" data-real="assets/images/me.jpg" alt="Shofiqul Islam Sakib" />
+          </div>
+          <canvas class="story__fx" aria-hidden="true"></canvas>
+          <span class="story__border sketch" aria-hidden="true"></span>
+          <button class="btnline story__play" data-play-reel><i></i><span>Play reel</span><i></i></button>
+        </div>
+        <ul class="story__eras">
+          <li><span><b>Foundations</b><i>2021 – 2022</i></span></li>
+          <li><span><b>Growth</b><i>2023 – 2024</i></span></li>
+          <li><span><b>Motion</b><i>2025 – Today</i></span></li>
+        </ul>
       </div>
     </section>
 
-    <!-- ============ NAME ZOOM ============ -->
-    <section class="name theme-cream" id="about">
-      <div class="name__track">
-      <div class="name__pin">
-        <div class="name__row">
-          <span class="name__word name__word--l">SHOFIQUL</span>
-          <div class="name__photo pic" data-art="3" data-img="assets/images/me.jpg" data-label="Your photo"></div>
-          <span class="name__word name__word--r">SAKIB</span>
-        </div>
-        <ul class="name__eras">
-          <li><b>Editing</b><i class="accent">2021 —</i></li>
-          <li><b>Freelance</b><i class="accent">home &amp; abroad</i></li>
-          <li><b>Motion</b><i class="accent">Lilab — today</i></li>
-        </ul>
-      </div>
-      </div>
-      <div class="name__bio">
-        <p data-words>I turn ideas into motion. I've been making videos that engage people and tell stories clearly since 2021 — for software companies, education brands, development organizations and international clients.</p>
-        <p class="name__history">The journey</p>
-      </div>
+    <!-- ============ BIO ============ -->
+    <section class="bio theme-cream" id="about">
+      <p class="body-l" data-words>Hi, I'm Shofiqul Islam Sakib, a motion designer and video editor. I turn ideas into motion: explainers, promos, wedding films and social content that engage people and tell stories clearly, since 2021.</p>
+      <h2 class="bio__h">The journey</h2>
     </section>
 
     <!-- ============ TIMELINE 1 ============ -->
@@ -77,121 +84,132 @@
       <div class="tl__left"><div class="tl__sticky"><span class="tl__era accent">1. Foundations</span><div class="odo" data-odo></div></div></div>
       <div class="tl__right">
         <article class="tl__entry" data-year="2021">
-          <p data-words><em>Grameen Jano Unnayan.</em> I edit videos for the organization's development programs, events and outreach. This is where it all starts.</p>
+          <p class="body-l" data-words><em>Grameen Jano Unnayan.</em> My first job as a video editor: films for the organization's development programs, events and outreach. This is where it all starts.</p>
         </article>
-        <div class="tl__divider"><div class="pic pic--sm" data-art="5" data-thumb="3" data-parallax="-40"></div></div>
+        <figure class="tl__pic pic" data-parallax="-50"><img src="assets/images/ph/t-leak.jpg" alt="" loading="lazy" /></figure>
         <article class="tl__entry" data-year="2022">
-          <p data-words><em>Suuma International.</em> I edit marketing and promotional videos for the company's brand and campaigns.</p>
+          <p class="body-l" data-words><em>Suuma International.</em> Marketing and promotional videos for the company's brand and campaigns.</p>
         </article>
-        <div class="tl__divider tl__divider--r"><div class="pic pic--sm" data-art="1" data-thumb="5" data-parallax="40"></div></div>
+        <figure class="tl__pic pic" data-parallax="50"><img src="assets/images/ph/t-studio.jpg" alt="" loading="lazy" /></figure>
       </div>
     </section>
 
-    <div class="tr" data-tr="spiral" style="--from:var(--cream);--to:var(--blue-mid);--line:var(--cream)"></div>
-
-    <!-- ============ STATEMENT: FIRST CUT ============ -->
-    <section class="cut theme-mid">
-      <div class="cut__row">
-        <span class="cut__side">20</span>
-        <h2 class="cut__title lines"><span>THE</span><span>FIRST</span><span>CUT</span></h2>
-        <span class="cut__side">21</span>
+    <!-- ============ SPIRAL REVEAL → THE FIRST CUT ============ -->
+    <section class="reveal" data-reveal>
+      <div class="reveal__track theme-cream">
+        <div class="reveal__pin">
+          <div class="reveal__layer theme-mid">
+            <div class="stmt">
+              <span class="stmt__side">20</span>
+              <h2 class="stmt__title"><span>THE</span><span>FIRST</span><span>CUT</span></h2>
+              <span class="stmt__side">21</span>
+            </div>
+          </div>
+          <span class="reveal__badge">2021</span>
+          <svg class="reveal__svg" aria-hidden="true"><path /></svg>
+        </div>
       </div>
-      <p class="cut__text" data-words>I started my career in 2021 as a video editor. Since then the goal hasn't changed: clean storytelling, smooth motion and the details that make a video feel polished.</p>
+      <div class="reveal__after theme-mid">
+        <p class="body-m" data-words><em>The first cut</em> is where it started: editing real stories for real people. Since then the goal hasn't changed: clean storytelling, smooth motion and the details that make a video feel polished.</p>
+      </div>
     </section>
 
-    <div class="tr" data-tr="jagged" style="--from:var(--blue-mid);--to:var(--red)"></div>
+    <!-- ============ 2022 BRAND PROMOS (red) ============ -->
+    <section class="rise theme-red" data-edge id="growth">
+      <p class="rise__year lines"><span>2022</span></p>
+      <figure class="pic pic--float" data-parallax="120" style="--x:3%;--y:30%"><img src="assets/images/ph/t-warm.jpg" alt="" loading="lazy" /></figure>
+      <h2 class="rise__a lines" data-fit="0.5" data-fit-max="62"><span>BRAND</span></h2>
+      <figure class="pic pic--float" data-parallax="-80" style="--x:47%;--y:46%"><img src="assets/images/ph/t-motion.jpg" alt="" loading="lazy" /></figure>
+      <h2 class="rise__b lines" data-fit="0.6" data-fit-max="62"><span>PROMOS</span></h2>
+      <figure class="pic pic--float" data-parallax="90" style="--x:66%;--y:62%"><img src="assets/images/ph/t-studio.jpg" alt="" loading="lazy" /></figure>
+      <div class="rise__body">
+        <p class="body-m" data-words><em>Suuma International.</em> Campaign films, product promos and social cuts for the brand. Every frame had to sell, and every second had to earn its place.</p>
+      </div>
+    </section>
+    <section class="bleed"><img class="bleed__img" src="assets/images/ph/wide-clouds.jpg" alt="" loading="lazy" /></section>
 
-    <!-- ============ STATEMENT: BRANDS ============ -->
-    <section class="big theme-red" id="growth">
-      <div class="pic pic--float" data-art="4" data-thumb="4" data-parallax="120" style="--top:6%;--left:4%"></div>
-      <div class="pic pic--float" data-art="0" data-thumb="0" data-parallax="-90" style="--top:44%;--left:78%"></div>
-      <div class="pic pic--float" data-art="5" data-thumb="3" data-parallax="160" style="--top:78%;--left:12%"></div>
-      <p class="big__eyebrow">Brands &amp; classrooms</p>
-      <h2 class="big__lines lines">
-        <span>PROMOS FOR</span><span>BRANDS AND</span><span>LESSONS</span><span>THAT ARE</span><span>EASY TO</span><span>FOLLOW.</span>
+    <!-- ============ 2023 LESSONS (cream stack) ============ -->
+    <section class="stack theme-cream" data-edge>
+      <p class="stack__year lines"><span>2023</span></p>
+      <h2 class="stack__lines lines">
+        <span>“LESSONS</span><span>THAT ARE</span><span>EASY TO</span><span>FOLLOW,”</span><span>CUT FOR</span><span>PRANBIN</span><span>EDUCATION.</span>
       </h2>
-      <p class="big__text" data-words>At Suuma International and Pranbin Education I edited marketing campaigns, promotional videos and educational content that keeps learners watching.</p>
+      <figure class="pic pic--float" data-parallax="-140" style="--x:63%;--y:16%"><img src="assets/images/ph/t-sea.jpg" alt="" loading="lazy" /></figure>
+      <figure class="pic pic--float pic--sm" data-parallax="110" style="--x:8%;--y:58%"><img src="assets/images/ph/t-leak.jpg" alt="" loading="lazy" /></figure>
+      <figure class="pic pic--float" data-parallax="-60" style="--x:72%;--y:78%"><img src="assets/images/ph/t-wedding.jpg" alt="" loading="lazy" /></figure>
     </section>
 
-    <!-- ============ FULL BLEED ============ -->
-    <section class="bleed">
-      <div class="bleed__inner pic pic--plain" data-art="2" data-thumb="0"></div>
+    <!-- ============ WORLD WIDE ============ -->
+    <section class="world theme-cream">
+      <h2 class="world__w lines" data-fit="0.78" data-fit-max="74"><span>WORLD</span></h2>
+      <p class="world__spaced" aria-label="freelance"><span>F</span><span>R</span><span>E</span><span>E</span><span>L</span><span>A</span><span>N</span><span>C</span><span>E</span></p>
+      <h2 class="world__w lines" data-fit="0.62" data-fit-max="74"><span>WIDE</span></h2>
+      <p class="body-m world__text" data-words>As a freelancer I've worked on many projects for clients at home and abroad: promotional videos, social media content for <em>Barakh Bites</em>, and wedding films for the UK.</p>
     </section>
+
+    <!-- ============ WEDDING (blue, left stack + "for UK") ============ -->
+    <section class="named theme-mid" data-edge>
+      <figure class="pic pic--float pic--wide pic--plain" data-parallax="-90" style="--x:66%;--y:10%"><img src="assets/images/ph/t-wedding.jpg" alt="" loading="lazy" /></figure>
+      <h2 class="named__lines lines"><span>WEDDING</span><span>FILMS WITH</span><span>A CINEMATIC</span><span>FEEL</span></h2>
+      <p class="named__by"><i>for</i> UK</p>
+      <p class="body-m named__text" data-words><em>Adam Surat</em>, a UK-based wedding company, is an ongoing client. I edit their wedding films to capture the day's special moments with a cinematic feel.</p>
+    </section>
+    <section class="bleed"><img class="bleed__img" src="assets/images/ph/wide-sea.jpg" alt="" loading="lazy" /></section>
 
     <!-- ============ TIMELINE 2 ============ -->
     <section class="tl theme-cream">
       <div class="tl__left"><div class="tl__sticky"><span class="tl__era accent">2. Growth</span><div class="odo" data-odo></div></div></div>
       <div class="tl__right">
         <article class="tl__entry" data-year="2023">
-          <p data-words><em>Pranbin Education.</em> I edit educational and promotional videos so lessons are engaging and easy to follow.</p>
+          <p class="body-l" data-words><em>Pranbin Education.</em> Educational and promotional videos, edited so every lesson stays engaging and easy to follow.</p>
         </article>
-        <div class="tl__divider tl__divider--r"><div class="pic pic--sm" data-art="5" data-thumb="3" data-parallax="40"></div></div>
+        <figure class="tl__pic pic" data-parallax="50"><img src="assets/images/ph/t-warm.jpg" alt="" loading="lazy" /></figure>
         <article class="tl__entry" data-year="2024">
-          <p data-words><em>Freelance.</em> Projects for clients at home and abroad, including wedding films for a UK-based wedding company.</p>
+          <p class="body-l" data-words><em>Freelance.</em> Clients at home and abroad: promos and social content for <em>Barakh Bites</em>, and wedding films for <em>Adam Surat</em> in the UK.</p>
         </article>
-        <div class="tl__divider"><div class="pic pic--sm" data-art="3" data-thumb="2" data-parallax="-40"></div></div>
+        <figure class="tl__pic pic" data-parallax="-50"><img src="assets/images/ph/t-wedding.jpg" alt="" loading="lazy" /></figure>
       </div>
     </section>
 
-    <div class="tr" data-tr="jagged" style="--from:var(--cream);--to:var(--blue-mid)"></div>
-
-    <!-- ============ STATEMENT: WEDDING ============ -->
-    <section class="big theme-mid">
-      <div class="pic pic--float pic--wide" data-art="3" data-thumb="2" data-parallax="-110" style="--top:10%;--left:70%"></div>
-      <div class="pic pic--float" data-art="3" data-thumb="2" data-parallax="140" style="--top:62%;--left:6%"></div>
-      <p class="big__eyebrow">Adam Surat — UK · ongoing</p>
-      <h2 class="big__lines lines">
-        <span>WEDDING</span><span>FILMS WITH</span><span>A CINEMATIC</span><span>FEEL.</span>
-      </h2>
-      <p class="big__text" data-words>For a UK-based wedding company I edit wedding films that capture special moments with a cinematic feel.</p>
+    <!-- ============ 2025 LILAB (red, giant word) ============ -->
+    <section class="decade theme-red" data-edge>
+      <p class="decade__year lines"><span>2025</span></p>
+      <h2 class="decade__lines lines"><span>FROM THE</span><span>EDIT SUITE</span><span>TO MOTION</span><span>DESIGN.</span></h2>
+      <figure class="pic pic--float" data-parallax="-100" style="--x:6%;--y:22%"><img src="assets/images/ph/t-motion.jpg" alt="" loading="lazy" /></figure>
+      <figure class="pic pic--float pic--sm" data-parallax="80" style="--x:84%;--y:40%"><img src="assets/images/ph/t-studio.jpg" alt="" loading="lazy" /></figure>
+      <p class="decade__small lines"><span>MOTION DESIGNER AT</span></p>
+      <h2 class="decade__giant lines" data-fit="0.92" data-fit-max="96"><span>LILAB</span></h2>
     </section>
-
-    <div class="tr" data-tr="jagged" style="--from:var(--blue-mid);--to:var(--cream)"></div>
-
-    <!-- ============ WORLD WIDE ============ -->
-    <section class="world theme-cream">
-      <h2 class="world__word lines"><span>WORLD</span></h2>
-      <p class="world__spaced" aria-label="freelance"><span>F</span><span>R</span><span>E</span><span>E</span><span>L</span><span>A</span><span>N</span><span>C</span><span>E</span></p>
-      <h2 class="world__word lines"><span>WIDE</span></h2>
-      <p class="world__text" data-words>As a freelancer I've worked on many projects for clients around the world: promotional videos, social media content for Barakh Bites, and wedding films for the UK.</p>
-    </section>
-
-    <div class="tr" data-tr="jagged" style="--from:var(--cream);--to:var(--blue-mid)"></div>
-
-    <!-- ============ STATS ============ -->
-    <section class="stats theme-mid">
-      <div class="pic pic--float pic--wide" data-art="0" data-thumb="1" data-parallax="-80" style="--top:8%;--left:66%"></div>
-      <div class="stats__block lines">
-        <span>4+ YEARS</span><span>OF MOTION</span>
-      </div>
-      <p class="stats__by"><i class="accent">with</i> 4 COMPANIES</p>
-      <div class="stats__block lines">
-        <span>CLIENTS</span><span>AT HOME</span><span>&amp; ABROAD</span>
-      </div>
-      <p class="stats__text" data-words>Software companies, education brands, development organizations and international clients — since 2021.</p>
-    </section>
-
-    <div class="tr" data-tr="jagged" style="--from:var(--blue-mid);--to:var(--cream)"></div>
+    <section class="bleed"><img class="bleed__img" src="assets/images/ph/wide-motion.jpg" alt="" loading="lazy" /></section>
 
     <!-- ============ TIMELINE 3 ============ -->
     <section class="tl theme-cream" id="motion">
       <div class="tl__left"><div class="tl__sticky"><span class="tl__era accent">3. Motion</span><div class="odo" data-odo></div></div></div>
       <div class="tl__right">
         <article class="tl__entry" data-year="2025">
-          <p data-words><em>Lilab.</em> I join a software company as Motion Designer, making motion graphics, product animations and promotional videos.</p>
+          <p class="body-l" data-words><em>Lilab.</em> I join a software company as Motion Designer: motion graphics, product animations and promotional videos.</p>
         </article>
-        <div class="tl__divider tl__divider--r"><div class="pic pic--sm" data-art="0" data-thumb="0" data-parallax="40"></div></div>
+        <figure class="tl__pic pic" data-parallax="-50"><img src="assets/images/ph/t-studio.jpg" alt="" loading="lazy" /></figure>
         <article class="tl__entry" data-year="now">
-          <p data-words><em>Today.</em> Visual content that helps explain products and grow the brand — and content that looks great and gets results.</p>
+          <p class="body-l" data-words><em>Today.</em> Visual content that explains products and grows brands, and content that looks great and gets results.</p>
         </article>
-        <div class="tl__divider"><div class="pic pic--sm" data-art="1" data-thumb="1" data-parallax="-40"></div></div>
+        <figure class="tl__pic pic" data-parallax="50"><img src="assets/images/ph/t-motion.jpg" alt="" loading="lazy" /></figure>
       </div>
     </section>
 
-    <div class="tr" data-tr="spiral" style="--from:var(--cream);--to:var(--red);--line:var(--yellow)"></div>
+    <!-- ============ STATS (blue giant stack) ============ -->
+    <section class="huge theme-mid" data-edge>
+      <p class="huge__year lines"><span id="nowYear">2026</span></p>
+      <figure class="pic pic--float pic--sm" data-parallax="-120" style="--x:4%;--y:6%"><img src="assets/images/ph/t-leak.jpg" alt="" loading="lazy" /></figure>
+      <h2 class="huge__lines lines"><span>4+ YEARS</span><span>OF MOTION,</span><span>4 COMPANIES,</span><span>CLIENTS AT</span><span>HOME &amp;</span><span>ABROAD.</span></h2>
+      <figure class="pic pic--float" data-parallax="100" style="--x:70%;--y:48%"><img src="assets/images/ph/t-sea.jpg" alt="" loading="lazy" /></figure>
+      <figure class="huge__photo pic pic--plain"><img src="assets/images/ph/portrait.jpg" data-real="assets/images/me.jpg" alt="" loading="lazy" /></figure>
+      <p class="huge__sub lines"><span>SOFTWARE, EDUCATION,</span><span>NGOS, WEDDINGS</span><span>AND FOOD BRANDS.</span></p>
+      <p class="body-m huge__text" data-words>Software companies, education brands, development organizations and international clients. Many projects, one goal: videos that engage people and tell the story clearly.</p>
+    </section>
 
     <!-- ============ WORK ============ -->
-    <section class="work theme-red" id="work">
+    <section class="work theme-red" data-edge id="work">
       <div class="work__top">
         <h2 class="work__title lines"><span>SELECTED</span><span>WORK</span></h2>
         <div class="filters" id="filters">
@@ -204,16 +222,14 @@
       </div>
       <div class="work__grid" id="workGrid"><p class="work__empty">Loading work…</p></div>
     </section>
-
-    <div class="tr" data-tr="jagged" style="--from:var(--red);--to:var(--blue)"></div>
   </main>
 
   <!-- ============ FOOTER ============ -->
-  <footer class="footer theme-blue" id="contact">
-    <p class="footer__date accent">Have an idea?</p>
-    <h2 class="footer__title lines"><span>SAY</span><span>HELLO</span></h2>
+  <footer class="footer theme-blue" data-edge id="contact">
+    <p class="footer__kicker accent">Have an idea?</p>
+    <h2 class="footer__title lines" data-fit="0.5" data-fit-max="52"><span>SAY</span><span>HELLO</span></h2>
     <!-- Replace with your real email -->
-    <a class="linkbtn" href="mailto:your@email.com"><i></i><span>Email me</span><i></i></a>
+    <a class="btnline" href="mailto:your@email.com"><i></i><span>Email me</span><i></i></a>
     <p class="footer__mail">your@email.com</p>
     <div class="footer__social">
       <!-- Replace # with your real links -->
@@ -224,7 +240,7 @@
     </div>
     <div class="footer__bottom">
       <span>© <span id="year"></span> Shofiqul Islam Sakib</span>
-      <span>Motion Designer &amp; Video Editor · Bangladesh</span>
+      <span>Motion Designer &amp; Video Editor</span>
       <a href="#top">Back to top ↑</a>
     </div>
   </footer>
@@ -238,9 +254,8 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+  <script src="js/vendor/lenis.min.js"></script>
   <script src="js/video.js"></script>
-  <script src="js/art.js"></script>
   <script src="js/effects.js"></script>
   <script src="js/main.js"></script>
 </body>

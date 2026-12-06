@@ -1,12 +1,13 @@
 /* =========================================================
-   Scroll effects (behaviour modelled on the reference site,
-   written from scratch):
-   - Hero: title rises, screen slides up over it and grows
-   - Name zoom: huge photo shrinks into a framed portrait,
-     the two words close in from the screen edges
-   - Odometer years: digits roll like a counter while scrolling
-   - Transitions: "spiral" (growing blob + hand-drawn spiral)
-     and "jagged" (torn paint edge with splatter)
+   Scroll effects. Behaviour is modelled on the reference
+   site; the code is written from scratch.
+   - Story stage: hero picture rises, fills the screen, then
+     shrinks into a framed portrait while the name closes in
+     and the picture dissolves (blob edge) into the portrait
+   - Odometer years that roll digit by digit and settle
+   - Spiral reveal: a growing blob shows the next section,
+     with a hand-drawn ring around it
+   - Torn paint edges between coloured sections
    - Lines rise from masks, words fade up, parallax pictures
    - Sketch borders that "boil" at 8 fps
    ========================================================= */
@@ -15,61 +16,50 @@ const Effects = (() => {
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const ease = (t) => t * t * (3 - 2 * t);
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
   const rng = (seed) => { let s = seed % 2147483647 || 1; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; };
-  let H = innerHeight, W = innerWidth;
-  addEventListener("resize", () => { H = innerHeight; W = innerWidth; });
+  const CREAM = "#ece8dc";
+  let W = innerWidth, H = innerHeight;
 
-  /* ---------- sketch filters (boil at 8fps) ---------- */
+  /* ---------- sketch filters (boil at 8 fps) ---------- */
   const NS = "http://www.w3.org/2000/svg";
   const defs = document.createElementNS(NS, "svg");
   defs.setAttribute("width", "0"); defs.setAttribute("height", "0");
   defs.style.position = "absolute";
   defs.innerHTML = [0, 1].map((i) => `<filter id="sketch-${i}" x="-5%" y="-5%" width="110%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="${i * 7 + 1}"/>
-    <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>`).join("");
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="${i * 7 + 1}"/>
+    <feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>`).join("");
   document.body.prepend(defs);
   const turbs = [...defs.querySelectorAll("feTurbulence")];
   let boil = 0;
   if (!reduce) setInterval(() => {
-    boil = (boil + 1) % 3;
+    boil = (boil + 1) % 8;
     turbs.forEach((t, i) => t.setAttribute("seed", String(boil * 13 + i * 7 + 1)));
   }, 125);
 
-  /* ---------- pictures: art first, real image / video on top ---------- */
-  function fillPics(projects = []) {
-    document.querySelectorAll(".pic").forEach((el) => {
-      if (!el.dataset.filled) {
-        el.insertAdjacentHTML("afterbegin", artSVG(+el.dataset.art || 0) + (el.dataset.label ? `<span class="pic__label">${escapeHtml(el.dataset.label)}</span>` : ""));
-        el.dataset.filled = "1";
-      }
-      let src = el.dataset.img;
-      if (!src && el.dataset.thumb && projects.length) {
-        const p = projects[+el.dataset.thumb % projects.length];
-        src = p.thumb || parseVideo(p.video).thumb;
-      }
-      if (src && !window.DEMO_MODE && !el.querySelector("img")) {
-        const img = new Image();
-        img.alt = ""; img.loading = "lazy"; img.src = src;
-        img.onerror = () => img.remove();
-        img.onload = () => el.querySelector(".pic__label")?.remove();
-        el.appendChild(img);
-      }
-      if (el.dataset.video && !window.DEMO_MODE && !el.querySelector("video")) {
-        const v = document.createElement("video");
-        Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, src: el.dataset.video });
-        v.onerror = () => v.remove();
-        el.appendChild(v);
-      }
+  /* ---------- your own photos / showreel replace the placeholders ---------- */
+  function useReal(root = document) {
+    if (window.DEMO_MODE) return;
+    root.querySelectorAll("img[data-real]").forEach((img) => {
+      const t = new Image();
+      t.onload = () => { img.src = img.dataset.real; img.classList.add("is-real"); };
+      t.src = img.dataset.real;
+    });
+    root.querySelectorAll("img[data-video]").forEach((img) => {
+      const v = document.createElement("video");
+      Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, preload: "auto" });
+      v.addEventListener("loadeddata", () => { img.after(v); v.play().catch(() => {}); }, { once: true });
+      v.src = img.dataset.video;
     });
   }
-  fillPics();
+  useReal();
 
   /* ---------- lines & words ---------- */
   document.querySelectorAll(".lines").forEach((el) => {
     [...el.children].forEach((span, i) => {
       const ln = document.createElement("span");
       ln.className = "ln";
-      span.style.transitionDelay = `${i * 90}ms`;
+      span.style.transitionDelay = `${i * 80}ms`;
       span.replaceWith(ln); ln.appendChild(span);
     });
   });
@@ -90,17 +80,179 @@ const Effects = (() => {
   });
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }), { rootMargin: "0px 0px -12% 0px" });
-  document.querySelectorAll(".ln, [data-words]").forEach((el) => io.observe(el));
+  }), { rootMargin: "0px 0px -10% 0px" });
+  function observe(root = document) { root.querySelectorAll(".ln:not(.in), [data-words]:not(.in)").forEach((el) => io.observe(el)); }
+  observe();
 
-  /* ---------- odometer years ---------- */
+  /* ---------- text measuring (big words fit the screen) ---------- */
+  const mctx = document.createElement("canvas").getContext("2d");
+  function emWidth(text) {
+    mctx.font = '400 100px "League Gothic", "Arial Narrow", sans-serif';
+    return (mctx.measureText(text).width + text.length * 1) / 100; // + letter-spacing 0.01em
+  }
+  function fitText() {
+    document.querySelectorAll("[data-fit]").forEach((el) => {
+      const lines = el.querySelectorAll(".ln > span");
+      const texts = lines.length ? [...lines].map((s) => s.textContent) : [el.textContent];
+      const em = Math.max(...texts.map((t) => emWidth(t.trim())));
+      const maxVh = +(el.dataset.fitMax || 100);
+      el.style.fontSize = Math.min((+el.dataset.fit * W) / em, (maxVh * H) / 100).toFixed(1) + "px";
+    });
+  }
+
+  /* =========================================================
+     STORY: hero picture → full screen → framed portrait
+     ========================================================= */
+  const st = (() => {
+    const el = document.querySelector(".story");
+    if (!el) return null;
+    const q = (s) => el.querySelector(s);
+    const R = rng(4242);
+    return {
+      el, pin: q(".story__pin"), head: q(".story__head"), title: q(".story__title"), frame: q(".story__frame"),
+      a: q(".story__layer--a"), b: q(".story__layer--b"), cv: q(".story__fx"), play: q(".story__play"),
+      wl: q(".story__w--l"), wr: q(".story__w--r"), eras: q(".story__eras"),
+      blobs: Array.from({ length: 80 }, () => ({ x: R(), u: R(), r: R(), t: R() })),
+      F: 200, wL: 0, wR: 0, headTop: 0, headH: 0, cw: 0, ch: 0, drawn: false,
+    };
+  })();
+  let enterAt = null;
+  function enter() { enterAt = performance.now(); }
+
+  function layoutStory() {
+    if (!st) return;
+    const row = W / H > 1.05;
+    const fw = row ? Math.min(0.236 * W, (0.46 * H) / 1.19) : 0.5 * W;
+    const gap = row ? Math.max(24, 0.035 * W) : 14;
+    const emL = emWidth(st.wl.textContent), emR = emWidth(st.wr.textContent);
+    st.F = row
+      ? Math.min(0.3 * H, ((W - fw) / 2 - gap - 14) / Math.max(emL, emR * 0.9))
+      : Math.min(0.32 * W, (0.92 * W) / Math.max(emL, emR));
+    st.wl.style.fontSize = st.wr.style.fontSize = st.F.toFixed(1) + "px";
+    st.wL = emL * st.F; st.wR = emR * st.F;
+    const hr = st.head.getBoundingClientRect(), tr = st.title.getBoundingClientRect();
+    st.headTop = tr.top - hr.top + st.head.offsetTop;
+    st.headH = tr.height;
+    st.row = row; st.fw = fw; st.gap = gap;
+  }
+
+  function drawDissolve(w, h, d) {
+    const cv = st.cv;
+    if (d <= 0 || d >= 1) {
+      if (st.drawn) { const c0 = cv.getContext("2d"); c0.setTransform(1, 0, 0, 1, 0, 0); c0.clearRect(0, 0, cv.width, cv.height); st.drawn = false; }
+      return;
+    }
+    const k = 0.5; // half resolution: blobs are soft anyway
+    const cw = Math.max(2, Math.round(w * k)), ch = Math.max(2, Math.round(h * k));
+    if (cw !== st.cw || ch !== st.ch) { cv.width = cw; cv.height = ch; st.cw = cw; st.ch = ch; }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const out = d < 0.5;
+    const c = out ? d / 0.5 : (d - 0.5) / 0.5;
+    ctx.fillStyle = CREAM;
+    if (!out) { ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = "destination-out"; }
+    const base = h * (1.08 - c * 1.3), tilt = h * 0.14;
+    const big = Math.max(w, h);
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40, x = u * w;
+      const y = base + (u - 0.5) * 2 * tilt + h * (0.025 * Math.sin(u * 23 + boil * 0.4) + 0.015 * Math.sin(u * 61));
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.lineTo(w, h + 2); ctx.lineTo(0, h + 2); ctx.closePath();
+    st.blobs.forEach((bl, i) => {
+      const grow = clamp((c * 1.7 - bl.u * 0.7 - bl.t * 0.35) / 0.45);
+      const wob = 1 + 0.08 * Math.sin(boil * 1.7 + i);
+      const rad = (0.018 + bl.r * 0.07) * big * grow * wob;
+      if (rad < 0.6) return;
+      const x = bl.x * w;
+      const y = base + (bl.x - 0.5) * 2 * tilt - bl.u * h * 0.42;
+      ctx.moveTo(x + rad, y);
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+    });
+    ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+    st.drawn = true;
+  }
+
+  function tickStory(now) {
+    if (!st) return;
+    const r = st.el.getBoundingClientRect();
+    if (r.bottom < -50) return;
+    const s = clamp(-r.top, 0, r.height - H);
+    const e = enterAt === null ? 0 : reduce ? 1 : easeOut(clamp((now - enterAt) / 1500));
+
+    // phase A: picture rises and fills the screen
+    const a = ease(clamp(s / (0.75 * H)));
+    // phase B: shrink into the framed portrait
+    const b = ease(clamp((s - 0.75 * H) / (1.3 * H)));
+    const fh = st.fw * 1.19;
+    const cy = st.row ? H * 0.5 : H * 0.44;
+    let x, y, w, h;
+    if (b <= 0) {
+      const y0 = st.headTop + st.headH * 0.55;
+      w = lerp(W, W - 20, a); h = lerp(H * 1.25, H - 20, a);
+      x = (W - w) / 2; y = lerp(y0, 10, a);
+    } else {
+      w = lerp(W - 20, st.fw, b); h = lerp(H - 20, fh, b);
+      x = (W - w) / 2; y = lerp(H / 2, cy, b) - h / 2;
+    }
+    y += (1 - e) * H * 0.75;
+    const f = st.frame.style;
+    f.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    f.width = w.toFixed(1) + "px"; f.height = h.toFixed(1) + "px";
+    f.setProperty("--bo", clamp((a - 0.75) / 0.25).toFixed(2));
+    f.setProperty("--sky", clamp(a * 2.2).toFixed(2));
+    st.play.style.opacity = String(1 - clamp(a * 3));
+    st.play.style.visibility = a > 0.33 ? "hidden" : "";
+
+    st.head.style.transform = `translate3d(0, ${(-s * 1.05).toFixed(1)}px, 0)`;
+    const cream = a > 0.97 || b > 0;
+    if (st.pin.classList.contains("theme-cream") !== cream) {
+      st.pin.classList.toggle("theme-cream", cream);
+      st.pin.classList.toggle("theme-blue", !cream);
+    }
+
+    // the two words close in from the edges
+    const ws = b > 0 ? lerp(2.35, 1, b) : 2.35;
+    const vis = b > 0 ? "" : "hidden";
+    st.wl.style.visibility = st.wr.style.visibility = vis;
+    const hW = st.F * 0.8;
+    let erasTop;
+    if (st.row) {
+      const gap = st.gap * ws + 9;
+      st.wl.style.transform = `translate3d(${(x - gap - st.wL).toFixed(1)}px, ${(cy - hW / 2).toFixed(1)}px, 0) scale(${ws.toFixed(3)})`;
+      st.wr.style.transform = `translate3d(${(x + w + gap).toFixed(1)}px, ${(cy - hW / 2).toFixed(1)}px, 0) scale(${ws.toFixed(3)})`;
+      erasTop = y + h + 26;
+    } else {
+      const gap = st.gap * ws + 9;
+      st.wl.style.transform = `translate3d(${((W - st.wL) / 2).toFixed(1)}px, ${(y - gap - hW).toFixed(1)}px, 0) scale(${ws.toFixed(3)})`;
+      st.wr.style.transform = `translate3d(${((W - st.wR) / 2).toFixed(1)}px, ${(y + h + gap).toFixed(1)}px, 0) scale(${ws.toFixed(3)})`;
+      erasTop = y + h + gap + hW + 18;
+    }
+    st.eras.style.transform = `translate3d(0, ${erasTop.toFixed(1)}px, 0)`;
+    st.eras.classList.toggle("in", s > 1.85 * H);
+
+    // picture → portrait with a blob dissolve
+    const d = clamp((s - 0.95 * H) / (0.95 * H));
+    st.a.style.visibility = d < 0.5 ? "visible" : "hidden";
+    st.b.style.visibility = d >= 0.5 ? "visible" : "hidden";
+    drawDissolve(w, h, d);
+  }
+
+  /* =========================================================
+     ODOMETER YEARS
+     ========================================================= */
   const nowYear = new Date().getFullYear();
   const odos = [...document.querySelectorAll(".tl")].map((sec) => {
     const odo = sec.querySelector("[data-odo]");
     const entries = [...sec.querySelectorAll("[data-year]")];
     const years = entries.map((e) => (e.dataset.year === "now" ? nowYear : +e.dataset.year));
+    odo.setAttribute("aria-label", years.join(", "));
     odo.innerHTML = String(years[0]).split("").map(() => `<span class="odo__d"><span class="odo__s"><span></span><span></span></span></span>`).join("");
-    return { sec, entries, years, cols: [...odo.querySelectorAll(".odo__s")], cur: years[0], key: "" };
+    const cols = [...odo.querySelectorAll(".odo__s")];
+    return { sec, entries, years, cols, cur: years[0], lag: cols.map(() => years[0]) };
   });
   function tickOdo(o) {
     const r = o.sec.getBoundingClientRect();
@@ -112,140 +264,168 @@ const Effects = (() => {
     else for (let i = 0; i < c.length - 1; i++) {
       if (m >= c[i] && m < c[i + 1]) Y = lerp(o.years[i], o.years[i + 1], (m - c[i]) / (c[i + 1] - c[i]));
     }
-    o.cur = reduce ? Y : lerp(o.cur, Y, 0.12); // inertia
-    const base = Math.floor(o.cur + 1e-4);
-    const f = ease(clamp(((o.cur - base) - 0.2) / 0.6)); // settle: digits rest on whole years
-    const a = String(base), b = String(base + 1);
+    o.cur = reduce ? Y : lerp(o.cur, Y, 0.1);
+    const n = o.cols.length;
     o.cols.forEach((col, j) => {
-      const d0 = a[j] || "", d1 = b[j] || "";
-      const spans = col.children;
-      if (spans[0].textContent !== d0) spans[0].textContent = d0;
-      if (spans[1].textContent !== d1) spans[1].textContent = d1;
-      col.style.transform = d0 === d1 ? "none" : `translateY(${(-f * 50).toFixed(2)}%)`;
+      // digits further right react first, the ones to the left follow (stagger)
+      o.lag[j] = reduce ? o.cur : lerp(o.lag[j], o.cur, 0.3 - (n - 1 - j) * 0.05);
+      const v = o.lag[j];
+      const base = Math.floor(v + 1e-4);
+      const fr = ease(clamp((v - base - 0.2) / 0.6)); // settle on whole years
+      const d0 = String(base)[j] || "", d1 = String(base + 1)[j] || "";
+      const sp = col.children;
+      if (sp[0].textContent !== d0) sp[0].textContent = d0;
+      if (sp[1].textContent !== d1) sp[1].textContent = d1;
+      col.style.transform = d0 === d1 ? "none" : `translate3d(0, ${(-fr * 50).toFixed(2)}%, 0)`;
     });
   }
 
-  /* ---------- transitions ---------- */
-  const trs = [...document.querySelectorAll(".tr")].map((el, k) => {
-    const type = el.dataset.tr;
-    if (type === "spiral") {
-      el.innerHTML = `<div class="tr__stage"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="fill"/><path class="line"/></svg></div>`;
-    } else {
-      el.innerHTML = `<svg preserveAspectRatio="none" aria-hidden="true"><path class="fill"/></svg>`;
-    }
-    const R = rng(k * 977 + 13);
-    const pts = Array.from({ length: 90 }, () => R());
-    const phase = [R() * 6, R() * 6, R() * 6];
-    const splats = Array.from({ length: 16 }, () => ({ x: R(), up: 6 + R() * 50, r: 3 + R() * 13, s: R() }));
-    const lobes = Array.from({ length: 13 }, () => R());
-    return { el, type, svg: el.querySelector("svg"), fill: el.querySelector(".fill"), line: el.querySelector(".line"), pts, phase, splats, lobes };
-  });
-
-  function drawJagged(t) {
-    const r = t.el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > H) return;
-    const w = W, h = r.height;
-    t.svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const p = clamp((H - r.top) / (h + H * 0.3));
-    const edge = lerp(h + 60, -60, ease(p));
-    const amp = Math.min(46, h * 0.07);
-    let d = `M0 ${h + 2} L0 ${edge.toFixed(1)}`;
-    const n = t.pts.length;
-    for (let i = 0; i <= n; i++) {
-      const x = (i / n) * w;
-      const k = (i + boil * 7) % n;
-      const y = edge + amp * (Math.sin(i * 0.21 + t.phase[0]) * 0.55 + Math.sin(i * 0.67 + t.phase[1]) * 0.3 + (t.pts[k] - 0.5) * 0.7);
-      d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
-    }
-    d += ` L${w} ${h + 2} Z`;
-    // paint splatter just above the edge
-    const vis = clamp(1 - Math.abs(p - 0.5) * 1.6);
-    t.splats.forEach((s) => {
-      const rr = s.r * vis;
-      if (rr < 0.8) return;
-      const cx = s.x * w, cy = edge - amp * 0.4 - s.up * vis;
-      d += ` M${(cx - rr).toFixed(1)} ${cy.toFixed(1)} a${rr.toFixed(1)} ${(rr * (0.75 + s.s * 0.5)).toFixed(1)} 0 1 0 ${(rr * 2).toFixed(1)} 0 a${rr.toFixed(1)} ${(rr * (0.75 + s.s * 0.5)).toFixed(1)} 0 1 0 ${(-rr * 2).toFixed(1)} 0 Z`;
-    });
-    t.fill.setAttribute("d", d);
-  }
-
-  function blobPath(cx, cy, R, lobes, wob) {
-    const n = lobes.length, pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const k = 1 + (lobes[(i + wob) % n] - 0.5) * 0.38;
-      pts.push([cx + Math.cos(a) * R * k, cy + Math.sin(a) * R * k * 0.82]);
-    }
+  /* =========================================================
+     SPIRAL REVEAL
+     ========================================================= */
+  function smoothClosed(pts) {
+    const n = pts.length;
     let d = "";
-    for (let i = 0; i < n; i++) { // Catmull-Rom → cubic Bézier, closed
+    for (let i = 0; i < n; i++) {
       const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-      if (i === 0) d = `M${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
-      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(2)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(2)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(2)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+      if (i === 0) d = `M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;
+      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
     }
     return d + " Z";
   }
-  function drawSpiral(t) {
-    const r = t.el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > H) return;
-    const p = clamp(-r.top / (r.height - H) * 1.05 + 0.08);
-    const R = Math.pow(p, 1.6) * 95;
-    t.fill.setAttribute("d", R < 0.3 ? "" : blobPath(50, 50, R, t.lobes, boil));
-    // hand-drawn spiral inside the blob
-    const turns = 3.2, n = 140, rot = p * 4;
+  const reveals = [...document.querySelectorAll("[data-reveal]")].map((el, k) => {
+    const R = rng(k * 733 + 91);
+    return {
+      el, track: el.querySelector(".reveal__track"), layer: el.querySelector(".reveal__layer"),
+      path: el.querySelector(".reveal__svg path"), badge: el.querySelector(".reveal__badge"), stmt: el.querySelector(".stmt"),
+      ph: [R() * 6, R() * 6, R() * 6, R() * 6], noise: Array.from({ length: 64 }, () => R()), clip: "",
+    };
+  });
+  function blobPts(cx, cy, R, ph, wob) {
+    const pts = [];
+    for (let i = 0; i < 40; i++) {
+      const t = (i / 40) * Math.PI * 2;
+      const k = 1 + 0.17 * Math.sin(2 * t + ph[0]) + 0.1 * Math.sin(3 * t + ph[1]) + 0.06 * Math.sin(5 * t + ph[2]) + 0.02 * Math.sin(9 * t + wob);
+      pts.push([cx + Math.cos(t) * R * k * 1.32, cy + Math.sin(t) * R * k * 0.92]);
+    }
+    return pts;
+  }
+  function tickReveal(o) {
+    const r = o.track.getBoundingClientRect();
+    if (r.bottom < -10 || r.top > H + 10) return;
+    const s = H - r.top;
+    const cx = W / 2, cy = H / 2;
+    const Rmax = Math.max(W / 2 / 1.32, H / 2 / 0.92) / 0.6 * 1.08;
+    let R = 0;
+    if (s > 0.42 * H) R = 44 * easeOut(clamp((s - 0.42 * H) / (0.12 * H)));
+    if (s > 0.72 * H) R = 44 + (Rmax - 44) * Math.pow(clamp((s - 0.72 * H) / (1.05 * H)), 1.65);
+    const full = R >= Rmax - 1;
+    const clip = full ? "none" : R < 1 ? "path('M0 0Z')" : `path('${smoothClosed(blobPts(cx, cy, R, o.ph, boil))}')`;
+    if (clip !== o.clip) { o.layer.style.clipPath = clip; o.clip = clip; }
+    o.badge.style.opacity = String(R < 1 ? 0 : 1 - clamp((R - 70) / 70));
+    o.stmt.style.opacity = clamp((R - 80) / 90).toFixed(3);
+    o.badge.style.transform = `translate(-50%, -50%) scale(${(0.6 + 0.4 * clamp(R / 44)).toFixed(3)})`;
+    // hand-drawn ring spiralling around the centre
+    if (R < 20 || full) { o.path.setAttribute("d", ""); return; }
+    const turns = 1.55, n = 120, rot = s * 0.0016 + 0.6;
     let d = "";
     for (let i = 0; i <= n; i++) {
-      const u = i / n, a = u * turns * Math.PI * 2 + rot;
-      const rr = R * 0.78 * u * (1 + (t.pts[(i + boil * 5) % t.pts.length] - 0.5) * 0.08);
-      d += `${i ? " L" : "M"}${(50 + Math.cos(a) * rr).toFixed(2)} ${(50 + Math.sin(a) * rr * 0.82).toFixed(2)}`;
+      const u = i / n, t = rot + u * turns * Math.PI * 2;
+      const rr = R * (0.5 + 0.38 * u) * (1 + (o.noise[(i + boil * 3) % 64] - 0.5) * 0.035);
+      d += `${i ? " L" : "M"}${(cx + Math.cos(t) * rr * 1.18).toFixed(1)} ${(cy + Math.sin(t) * rr * 0.86).toFixed(1)}`;
     }
-    t.line.setAttribute("d", R < 2 ? "" : d);
-    t.line.style.strokeWidth = (0.9 + R * 0.006).toFixed(2);
-    t.line.style.opacity = String(clamp((1 - p) * 4));
+    o.path.setAttribute("d", d);
+    o.path.style.strokeWidth = clamp(R * 0.034, 3, 30).toFixed(1);
+    o.path.style.opacity = String(1 - clamp((R / Rmax - 0.75) / 0.25));
   }
 
-  /* ---------- hero, name zoom, parallax ---------- */
-  const hero = document.querySelector(".hero");
-  const heroHead = hero?.querySelector(".hero__head");
-  const heroScreen = hero?.querySelector(".hero__screen");
-  const track = document.querySelector(".name__track");
-  const photo = document.querySelector(".name__photo");
-  const pin = document.querySelector(".name__pin");
-  const para = [...document.querySelectorAll("[data-parallax]")];
-  const bleeds = [...document.querySelectorAll(".bleed")];
+  /* =========================================================
+     TORN PAPER EDGES (top of coloured sections)
+     fractal value-noise line + loose fragments; the tear shifts
+     a little as the section scrolls in
+     ========================================================= */
+  const EH = 220;
+  const edges = [...document.querySelectorAll("[data-edge]")].map((sec, k) => {
+    sec.insertAdjacentHTML("afterbegin", `<svg class="edge" aria-hidden="true" preserveAspectRatio="none"><path/></svg>`);
+    const R = rng(k * 1931 + 7);
+    const oct = [7, 19, 61, 197].map((n) => Array.from({ length: n + 3 }, () => R() - 0.5));
+    const frag = (n) => Array.from({ length: n }, () => ({ x: R(), u: R(), s: R(), pts: Array.from({ length: 7 }, () => 0.45 + R() * 0.55) }));
+    return { sec, svg: sec.querySelector(".edge"), path: sec.querySelector(".edge path"), oct, bits: frag(14), holes: frag(6) };
+  });
+  const vnoise = (arr, t) => { const i = Math.floor(t), f = t - i, g = f * f * (3 - 2 * f); return arr[i % arr.length] * (1 - g) + arr[(i + 1) % arr.length] * g; };
+  function poly(cx, cy, r, pts, rev) {
+    const n = pts.length; let d = "";
+    for (let j = 0; j < n; j++) {
+      const i = rev ? n - 1 - j : j, t = (i / n) * Math.PI * 2;
+      d += `${j ? "L" : "M"}${(cx + Math.cos(t) * r * pts[i]).toFixed(1)} ${(cy + Math.sin(t) * r * pts[i] * 0.8).toFixed(1)}`;
+    }
+    return d + "Z";
+  }
+  function tickEdge(e) {
+    const r = e.sec.getBoundingClientRect();
+    if (r.top - EH > H || r.top < -20) return;
+    const q = clamp(1 - r.top / H);
+    e.svg.setAttribute("viewBox", `0 0 ${W} ${EH}`);
+    const amp = [0.26, 0.12, 0.05, 0.022], shift = [0.6, 1.4, 3, 6];
+    const at = (x) => {
+      const u = x / W;
+      let y = EH * 0.6;
+      e.oct.forEach((o, k) => { y += EH * amp[k] * vnoise(o, u * (o.length - 3) + q * shift[k]); });
+      return y;
+    };
+    let d = "";
+    const N = 260;
+    for (let i = 0; i <= N; i++) { const x = (i / N) * W; d += `${i ? "L" : "M"}${x.toFixed(1)} ${at(x).toFixed(1)}`; }
+    d += `V${EH + 1}H0Z`;
+    e.bits.forEach((b) => {
+      const sz = EH * (0.012 + 0.05 * b.s * b.s) * (1 - q * 0.6);
+      if (sz < 1) return;
+      const x = b.x * W;
+      d += poly(x, at(x) - EH * (0.06 + 0.3 * b.u) - q * EH * 0.15 * b.u, sz, b.pts, false);
+    });
+    e.holes.forEach((b) => {
+      const sz = EH * (0.012 + 0.03 * b.s) * (1 - q * 0.5);
+      if (sz < 1) return;
+      const x = b.x * W;
+      d += poly(x, at(x) + EH * (0.06 + 0.1 * b.u), sz, b.pts, true);
+    });
+    e.path.setAttribute("d", d);
+  }
 
-  function tick() {
-    if (hero) {
-      const r = hero.getBoundingClientRect();
-      const p = clamp(-r.top / (r.height - H));
-      heroScreen.style.transform = `scale(${lerp(1, 1.32, ease(p)).toFixed(4)})`;
-      heroHead.style.opacity = String(1 - p * 0.7);
-    }
-    if (track) {
-      const r = track.getBoundingClientRect();
-      const p = ease(clamp(-r.top / (r.height - H)));
-      const mobile = W < 800;
-      const wStart = W * 0.96, wEnd = W * (mobile ? 0.3 : 0.17);
-      photo.style.setProperty("--w", lerp(wStart, wEnd, p).toFixed(1) + "px");
-      photo.style.setProperty("--ar", lerp(W / H, 0.8, p).toFixed(3));
-      photo.style.setProperty("--bo", clamp((p - 0.75) / 0.25).toFixed(2));
-      pin.style.setProperty("--eo", clamp((p - 0.82) / 0.18).toFixed(2));
-    }
+  /* =========================================================
+     PARALLAX & FULL-BLEED PICTURES
+     ========================================================= */
+  const para = [...document.querySelectorAll("[data-parallax]")];
+  const bleeds = [...document.querySelectorAll(".bleed")].map((el) => ({ el, img: el.querySelector(".bleed__img") }));
+  function tickPara() {
     para.forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (r.bottom < -300 || r.top > H + 300) return;
+      if (r.bottom < -400 || r.top > H + 400) return;
       const c = (r.top + r.height / 2 - H / 2) / H;
-      el.style.transform = `translate3d(0, ${(c * +el.dataset.parallax).toFixed(1)}px, 0)`;
+      el.style.translate = `0 ${(c * +el.dataset.parallax).toFixed(1)}px`;
     });
-    bleeds.forEach((el) => {
+    bleeds.forEach(({ el, img }) => {
       const r = el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > H) return;
-      const c = (r.top + r.height / 2 - H / 2) / H;
-      el.firstElementChild.style.transform = `translate3d(0, ${(c * -14).toFixed(2)}%, 0)`;
+      const c = (r.top + r.height / 2 - H / 2) / (H + r.height);
+      img.style.transform = `translate3d(0, ${(c * -22).toFixed(2)}%, 0)`;
     });
-    odos.forEach(tickOdo);
-    trs.forEach((t) => (t.type === "spiral" ? drawSpiral(t) : drawJagged(t)));
   }
-  (function loop() { tick(); requestAnimationFrame(loop); })();
 
-  return { fillPics };
+  /* ---------- loop ---------- */
+  function onResize() { W = innerWidth; H = innerHeight; fitText(); layoutStory(); }
+  addEventListener("resize", onResize);
+  fitText(); layoutStory();
+  document.fonts?.ready.then(onResize);
+
+  (function loop(now) {
+    tickStory(now);
+    odos.forEach(tickOdo);
+    reveals.forEach(tickReveal);
+    edges.forEach(tickEdge);
+    tickPara();
+    requestAnimationFrame(loop);
+  })(performance.now());
+
+  return { enter, useReal, observe };
 })();

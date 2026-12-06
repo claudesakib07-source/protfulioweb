@@ -31,9 +31,22 @@ Site: http://localhost:3000 · Admin: http://localhost:3000/admin.html
 | DELETE | `/api/projects/:id` | `x-admin-key` |
 
 ## Personalise
-- Showreel: `public/assets/videos/showreel.mp4`
-- Photo: `public/assets/images/me.jpg`
-- Email & social links: Contact/footer section of `public/index.html`
+Drop your own files in with these names; each one replaces its placeholder automatically
+(placeholders live in `public/assets/images/ph/`):
+
+| File | Where it shows |
+|---|---|
+| `public/assets/videos/showreel.mp4` | Plays in the big hero picture and in the "Play reel" pop-up |
+| `public/assets/images/hero.jpg` | Hero still (shown until/instead of the showreel video) |
+| `public/assets/images/me.jpg` | Framed portrait next to your name, and in the stats section (portrait, ~4:5) |
+| `public/assets/images/me-cutout.png` | Intro screen: a cut-out photo of you with a transparent background |
+
+The smaller framed pictures (timeline, statements, full-width strips) are the `img` tags in
+`public/index.html`; point their `src` at your own stills.
+Email and social links are in the footer of `public/index.html`.
+
+Fonts (League Gothic, Instrument Serif, Inter Tight; SIL Open Font License) and Lenis (MIT)
+are bundled in `public/fonts/` and `public/js/vendor/`, so the site needs no CDN.
 
 ## Deploy
 Needs a Node host with a persistent disk (uploads and `data/` are files), e.g. Render, Railway, a VPS.
