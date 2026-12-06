@@ -24,6 +24,9 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: clip; }
+/* even line lengths: no single word left alone on the last line */
+h1, h2, h3 { text-wrap: balance; }
+p, li, figcaption { text-wrap: pretty; }
 body { font-family: var(--body); font-weight: 500; font-size: 16px; line-height: 1.25; background: var(--cream); color: var(--black); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 body.is-locked { overflow: hidden; }
 a { color: inherit; text-decoration: none; }
@@ -78,7 +81,7 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
 .nav__a { justify-self: start; line-height: 1; }
 .nav__hello, .nav__toggle { justify-self: end; }
 .nav__logo { display: flex; font-size: 52px; transform: skewX(-14deg); padding: 0 6px; -webkit-text-stroke: 0.02em currentColor; }
-.nav__logo span + span { color: transparent; -webkit-text-stroke: 1.6px currentColor; margin-left: -0.08em; }
+.nav__logo span + span { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.6px currentColor; margin-left: -0.08em; } /* fill-color, not color: the outline keeps the logo colour */
 .nav__toggle .t-close, .menu-open .nav__toggle .t-open { display: none; }
 .menu-open .nav__toggle .t-close { display: inline; }
 .menu { position: fixed; inset: 0; z-index: 150; transform: translate3d(0, -100%, 0); visibility: hidden; transition: transform 0.85s var(--ease), visibility 0s linear 0.85s; }
@@ -305,7 +308,6 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
   .story__date { position: static; text-align: center; margin-bottom: 1vh; }
   .story__play { top: 14vh; }
   .story__eras b { font-size: 24px; }
-  .story__eras i { font-size: 13px; }
   /* timeline: year turned on its side, like the reference on phones */
   .tl { grid-template-columns: 22vw 1fr; }
   .tl__sticky { top: 40vh; height: 28vw; padding: 0; display: block; }
@@ -322,6 +324,10 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
   .menu__links a, .menu__links button { font-size: 9vw; }
   .menu__social { top: 84vh; }
   .pic--float { width: 24vw; }
+  .decade .pic--float:not(.pic--sm) { top: 46%; } /* sits in the gap, not over the first letters */
+  /* small print is 14px on phones */
+  .intro__name, .menu__n, .menu__social, .card__meta, .story__eras i, .outro__social, .outro__bar { font-size: 14px; }
+  .outro__name { letter-spacing: 0.3em; }
   .rise__body { margin-left: 18%; }
   .rise__a { margin-top: 20vh; }
   .named__lines { padding-left: 0; }
@@ -329,10 +335,12 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
   .work__grid { grid-template-columns: 1fr; padding: 0; }
   .card:nth-child(2n) { margin-top: 0; }
   .outro__cta { top: 56%; }
-  .outro__social { top: auto; bottom: 120px; right: auto; left: var(--pad); }
+  .outro__social { top: auto; bottom: 136px; right: auto; left: var(--pad); }
   .outro__logo { display: none; }
-  .outro__bar { right: var(--pad); bottom: 18px; }
+  .outro__bar { right: var(--pad); bottom: 74px; }
   .outro__bar > :nth-child(3) { display: none; }
+  .outro__name { flex-basis: 100%; }
+  .outro__name + * { border: 0; padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

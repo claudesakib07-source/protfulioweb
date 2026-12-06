@@ -44,6 +44,7 @@ Drop your own files in with these names; each one replaces its placeholder autom
 The smaller framed pictures (timeline, statements, full-width strips) are the `img` tags in
 `public/index.html`; point their `src` at your own stills.
 Email and social links are in the footer of `public/index.html`.
+The link-preview picture is `public/assets/og.jpg` (1200×630); the tab icon is `public/favicon.png`.
 
 Fonts (League Gothic, Instrument Serif, Inter Tight; SIL Open Font License) and Lenis (MIT)
 are bundled in `public/fonts/` and `public/js/vendor/`, so the site needs no CDN.
@@ -51,3 +52,6 @@ are bundled in `public/fonts/` and `public/js/vendor/`, so the site needs no CDN
 ## Deploy
 Needs a Node host with a persistent disk (uploads and `data/` are files), e.g. Render, Railway, a VPS.
 `npm install && npm run build && npm run start:prod`, set `ADMIN_PASSWORD` and `PORT`.
+Set `SITE_URL` to your live address (e.g. `https://sakib.com`) so links shared on Facebook,
+LinkedIn or WhatsApp show the preview card (`public/assets/og.jpg`). Without it the server
+uses the address the visitor typed.
