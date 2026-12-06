@@ -26,10 +26,11 @@ let projects = [];
 
 async function loadWork() {
   try {
+    if (window.DEMO_PROJECTS) throw new Error("demo");
     const res = await fetch("/api/projects");
     projects = await res.json();
   } catch {
-    projects = [];
+    projects = window.DEMO_PROJECTS || [];
   }
   renderWork();
 }
@@ -42,17 +43,18 @@ function renderWork() {
   grid.innerHTML = "";
   projects.forEach((p, i) => {
     const v = parseVideo(p.video);
-    const thumb = p.thumb || v.thumb;
+    const thumb = window.DEMO_MODE ? null : p.thumb || v.thumb;
+    const ph = `<div class="card__ph card__ph--${i % 3}"><span>${escapeHtml(p.category)}</span></div>`;
     const card = document.createElement("article");
     card.className = "card reveal";
     card.dataset.cat = p.category;
     card.innerHTML = `
       <div class="card__media">
         ${thumb
-          ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.title)}" loading="lazy" />`
+          ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.outerHTML=this.dataset.ph" data-ph="${escapeHtml(ph)}" />`
           : v.type === "video"
             ? `<video src="${escapeHtml(p.video)}#t=0.5" muted playsinline preload="metadata"></video>`
-            : `<div class="card__ph">${escapeHtml(p.category)}</div>`}
+            : ph}
         <span class="card__play">Play</span>
       </div>
       <div class="card__info">
@@ -78,7 +80,9 @@ const modal = document.getElementById("modal");
 const media = document.getElementById("modalMedia");
 function openModal(p) {
   const v = parseVideo(p.video);
-  media.innerHTML = v.type === "iframe"
+  media.innerHTML = window.DEMO_MODE
+    ? `<div class="modal__demo"><p class="accent">Preview mode — videos play on the live site.</p><a class="btn btn--light" href="${escapeHtml(p.video)}" target="_blank" rel="noopener"><span>Open video ↗</span></a></div>`
+    : v.type === "iframe"
     ? `<iframe src="${escapeHtml(v.src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
     : `<video src="${escapeHtml(v.src)}" controls autoplay playsinline></video>`;
   document.getElementById("modalInfo").innerHTML = `<span>${escapeHtml(p.title)}</span><span class="accent">${escapeHtml(p.client)} — ${escapeHtml(p.year)}</span>`;
