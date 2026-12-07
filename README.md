@@ -38,7 +38,7 @@ Drop your own files in with these names; each one replaces its placeholder autom
 |---|---|
 | `public/assets/videos/showreel.mp4` | Plays in the big hero picture and in the "Play reel" pop-up |
 | `public/assets/images/hero.jpg` | Hero still (shown until/instead of the showreel video) |
-| `public/assets/images/me.jpg` | Framed portrait next to your name, and in the stats section (portrait, ~4:5) |
+| `public/assets/images/me.jpg` | Framed portrait next to your name (portrait, ~4:5). Other photos used on the page sit next to it in `public/assets/images/` |
 | `public/assets/images/me-cutout.png` | Intro screen: a cut-out photo of you with a transparent background |
 
 The smaller framed pictures (timeline, statements, full-width strips) are the `img` tags in

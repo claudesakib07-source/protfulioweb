@@ -117,6 +117,7 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
 .pic--float { position: absolute; left: var(--x); top: var(--y); width: clamp(110px, 14.5vw, 250px); aspect-ratio: 5 / 6; z-index: 2; }
 .pic--sm { width: clamp(84px, 10vw, 170px); }
 .pic--wide { aspect-ratio: 16 / 10; width: clamp(170px, 24vw, 380px); }
+.pic--sq { aspect-ratio: 1; } /* posters stay whole */
 
 /* ============ LINES (each line rises from a mask) ============ */
 .lines .ln { display: block; overflow: hidden; padding: 0.07em 0.04em 0; margin: -0.07em -0.04em 0; }
@@ -148,6 +149,7 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
 /* soft top edge: where the frame crops the picture it melts into the sky instead of a hard line */
 .story__layer--a img { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade, 0px)); mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade, 0px)); }
 .story__layer--b { background: #111; visibility: hidden; }
+.story__layer--b img { object-position: 50% 30%; }
 .story__fx { position: absolute; inset: 0; width: 100%; height: 100%; }
 .story__border { position: absolute; inset: -9px; border-color: var(--red); opacity: var(--bo, 0); }
 .story__play { position: absolute; left: 50%; top: 20vh; transform: translateX(-50%); color: var(--red); white-space: nowrap; }
@@ -178,6 +180,7 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
 .tl__entry em { font-style: italic; }
 .tl__pic { width: clamp(120px, 12.4vw, 178px); aspect-ratio: 178 / 217; margin: 9vh 0 22vh 7px; }
 .tl__pic:last-child { margin-bottom: 0; }
+.tl__pic--wide { width: clamp(220px, 26vw, 380px); aspect-ratio: 3 / 2; }
 
 /* ============ SPIRAL REVEAL ============ */
 .reveal { position: relative; }
@@ -241,6 +244,7 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
 .huge__year { font-size: min(7vw, 11vh); margin-bottom: 2vh; }
 .huge__lines { font-size: min(16vw, 27vh); line-height: 0.86; }
 .huge__photo { width: min(440px, 62vw); aspect-ratio: 4 / 5; margin: 10vh auto 0; }
+.huge__photo img { object-position: 38% 50%; }
 .huge__sub { font-size: min(7.4vw, 11vh); line-height: 0.86; margin-top: 12vh; }
 .huge__text { max-width: 560px; margin: 9vh auto 0; }
 
@@ -324,7 +328,8 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
   .menu__links a, .menu__links button { font-size: 9vw; }
   .menu__social { top: 84vh; }
   .pic--float { width: 24vw; }
-  .decade .pic--float:not(.pic--sm) { top: 46%; } /* sits in the gap, not over the first letters */
+  .decade figure.pic--float:first-of-type { top: 46%; } /* sits in the gap, not over the first letters */
+  .decade figure.pic--float:last-of-type { left: auto; right: 3%; }
   /* small print is 14px on phones */
   .intro__name, .menu__n, .menu__social, .card__meta, .story__eras i, .outro__social, .outro__bar { font-size: 14px; }
   .outro__name { letter-spacing: 0.3em; }
