@@ -115,6 +115,15 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
 .pic::after { content: ""; position: absolute; inset: -7px; }
 .pic:nth-of-type(2n)::after { filter: url(#sketch-1); }
 .pic--plain::after { display: none; }
+/* one film grain over every picture, real photos and placeholders alike, so they read as one set */
+.pic::before, .story__layer--b::after, .poster__frame::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url(../assets/images/grain.png); mix-blend-mode: overlay; opacity: 0.32; }
+/* pictures open from the bottom as they scroll in */
+.pic > img { clip-path: inset(0); transition: clip-path 1.3s var(--ease-out), transform 1.6s var(--ease-out); }
+.pic::after { transition: opacity 0.8s 0.45s; }
+.js-reveal .pic:not(.in) > img { clip-path: inset(100% 0 0 0); transform: scale(1.18); }
+.js-reveal .pic:not(.in)::after, .js-reveal .pic:not(.in)::before { opacity: 0; }
+.pic::before { transition: opacity 0.9s 0.25s; }
 .pic--float { position: absolute; left: var(--x); top: var(--y); width: clamp(110px, 14.5vw, 250px); aspect-ratio: 5 / 6; z-index: 2; }
 .pic--sm { width: clamp(84px, 10vw, 170px); }
 .pic--wide { aspect-ratio: 16 / 10; width: clamp(170px, 24vw, 380px); }
@@ -262,7 +271,7 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
 .card:nth-child(2n) { margin-top: 22vh; }
 .card.hide { display: none; }
 .card .pic { aspect-ratio: 16 / 10; }
-.card .pic > img { transition: transform 1.2s var(--ease-out); }
+.card .pic > img { transition: clip-path 1.3s var(--ease-out), transform 1.2s var(--ease-out); }
 .card:hover .pic > img { transform: scale(1.04); }
 .card__play { position: absolute; left: 50%; top: 50%; z-index: 2; color: var(--yellow); transform: translate(-50%, -50%) scale(0); transition: transform 0.5s var(--ease-out); }
 .card:hover .card__play { transform: translate(-50%, -50%) scale(1); }
@@ -281,7 +290,7 @@ button { font: inherit; color: inherit; text-transform: inherit; letter-spacing:
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 80%, transparent);
   mask-composite: intersect; }
-.poster__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--cs, 1)); transform-origin: 50% 45%; will-change: transform; }
+.poster__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: translate3d(calc(var(--px, 0) * -1.6%), calc(var(--py, 0) * -1.6%), 0) scale(var(--cs, 1)); transform-origin: 50% 45%; will-change: transform; }
 .poster__shade { position: absolute; inset: 0; background: #050505; opacity: var(--cd, 0); }
 
 /* ============ OUTRO: hero again, picture fills the screen, footer on top ============ */

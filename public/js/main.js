@@ -75,6 +75,7 @@ function renderWork() {
         </div>
       </article>`;
   }).join("");
+  Effects.observe(grid); // cards reveal like the other pictures
   grid.querySelectorAll("img[data-ph]").forEach((img) => {
     img.addEventListener("error", () => { if (img.src !== new URL(img.dataset.ph, location.href).href) img.src = img.dataset.ph; }, { once: true });
   });

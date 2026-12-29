@@ -78,9 +78,16 @@ const Effects = (() => {
     walk(el);
   });
   const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const show = () => e.target.classList.add("in");
+    // a picture opens only once its image has arrived, never as an empty box
+    const img = e.target.classList.contains("pic") && e.target.querySelector("img");
+    if (img && !img.complete) { img.addEventListener("load", show, { once: true }); img.addEventListener("error", show, { once: true }); img.loading = "eager"; } // a fully clipped lazy image would otherwise never load
+    else show();
   }), { rootMargin: "0px 0px -10% 0px" });
-  function observe(root = document) { root.querySelectorAll("[data-words]:not(.in)").forEach((el) => io.observe(el)); }
+  if (!reduce) document.documentElement.classList.add("js-reveal");
+  function observe(root = document) { root.querySelectorAll("[data-words]:not(.in), .pic:not(.in)").forEach((el) => io.observe(el)); }
   observe();
 
   /* lines are tied to the scroll position: each one rises out of its mask
@@ -455,7 +462,11 @@ const Effects = (() => {
      sinks back a little while the next section slides over it
      ========================================================= */
   const grows = [...document.querySelectorAll("[data-grow]")].map((el) => ({ el, sec: el.closest("section") }));
+  // the poster drifts a little against the pointer (desktop)
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+  if (!reduce && matchMedia("(hover: hover)").matches) addEventListener("pointermove", (ev) => { mouse.x = ev.clientX / W * 2 - 1; mouse.y = ev.clientY / H * 2 - 1; });
   function tickGrow() {
+    mouse.sx = lerp(mouse.sx, mouse.x, 0.06); mouse.sy = lerp(mouse.sy, mouse.y, 0.06);
     grows.forEach(({ el, sec }) => {
       const r = sec.getBoundingClientRect();
       if (r.bottom < -50 || r.top > H + 50) return;
@@ -464,6 +475,7 @@ const Effects = (() => {
       el.style.setProperty("--co", (0.25 + 0.75 * t1).toFixed(3));
       el.style.setProperty("--cs", (1.1 - 0.1 * t1 - 0.05 * t2).toFixed(4));
       el.style.setProperty("--cd", (0.55 * t2).toFixed(3));
+      el.style.setProperty("--px", mouse.sx.toFixed(3)); el.style.setProperty("--py", mouse.sy.toFixed(3));
     });
   }
 
