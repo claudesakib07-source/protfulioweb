@@ -451,18 +451,19 @@ const Effects = (() => {
   }
 
   /* =========================================================
-     GROWING PICTURES: start inset with round corners, open up
-     to the full frame as they scroll in
+     PINNED PICTURE: comes up out of the dark and settles, then
+     sinks back a little while the next section slides over it
      ========================================================= */
-  const grows = [...document.querySelectorAll("[data-grow]")];
+  const grows = [...document.querySelectorAll("[data-grow]")].map((el) => ({ el, sec: el.closest("section") }));
   function tickGrow() {
-    grows.forEach((el) => {
-      const r = el.getBoundingClientRect();
+    grows.forEach(({ el, sec }) => {
+      const r = sec.getBoundingClientRect();
       if (r.bottom < -50 || r.top > H + 50) return;
-      const t = reduce ? 1 : ease(clamp((H - r.top) / (H * 0.85)));
-      el.style.setProperty("--ci", ((1 - t) * 9).toFixed(2) + "%");
-      el.style.setProperty("--cr", ((1 - t) * 40).toFixed(1) + "px");
-      el.style.setProperty("--cs", (1 + (1 - t) * 0.12).toFixed(4));
+      const t1 = reduce ? 1 : ease(clamp((H - r.top) / H));
+      const t2 = reduce ? 0 : clamp(-r.top / Math.max(1, r.height - H));
+      el.style.setProperty("--co", (0.25 + 0.75 * t1).toFixed(3));
+      el.style.setProperty("--cs", (1.1 - 0.1 * t1 - 0.05 * t2).toFixed(4));
+      el.style.setProperty("--cd", (0.55 * t2).toFixed(3));
     });
   }
 
