@@ -451,6 +451,22 @@ const Effects = (() => {
   }
 
   /* =========================================================
+     GROWING PICTURES: start inset with round corners, open up
+     to the full frame as they scroll in
+     ========================================================= */
+  const grows = [...document.querySelectorAll("[data-grow]")];
+  function tickGrow() {
+    grows.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > H + 50) return;
+      const t = reduce ? 1 : ease(clamp((H - r.top) / (H * 0.85)));
+      el.style.setProperty("--ci", ((1 - t) * 9).toFixed(2) + "%");
+      el.style.setProperty("--cr", ((1 - t) * 40).toFixed(1) + "px");
+      el.style.setProperty("--cs", (1 + (1 - t) * 0.12).toFixed(4));
+    });
+  }
+
+  /* =========================================================
      PARALLAX & FULL-BLEED PICTURES
      ========================================================= */
   const para = [...document.querySelectorAll("[data-parallax]")];
@@ -483,6 +499,7 @@ const Effects = (() => {
     edges.forEach(tickEdge);
     tickPara();
     tickLines();
+    tickGrow();
     tickOutro();
     requestAnimationFrame(loop);
   })(performance.now());
